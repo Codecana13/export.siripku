@@ -5,12 +5,12 @@ import { useRef, useState } from "react";
 
 const faqs = [
   {
-    q: "What types of ornamental fish do you export?",
-    a: "We export a comprehensive range of freshwater ornamental fish including Guppies (50+ varieties), Discus, Bettas, Tetras, Corydoras, Plecos, and various exotic species such as Arowana, Flowerhorn, and freshwater stingrays. Our catalog features over 500 species and varieties.",
+    q: "Which products can I request?",
+    a: "Our featured products are freshwater shrimp, Corydoras, and Guppies. The pictured shrimp catalog includes 20 Neo Caridina varieties and 12 Caridina varieties. Contact us with your preferred varieties to confirm current availability.",
   },
   {
     q: "What is the minimum order quantity (MOQ)?",
-    a: "MOQ varies by species. For common species like guppies and tetras, the minimum is typically 500-1000 pieces. For premium species like discus, the minimum can be as low as 50 pieces. We're flexible and can accommodate mixed-species orders. Contact us for a customized quotation.",
+    a: "Minimum order quantities depend on the product, variety, and current availability. Share your preferred shrimp varieties, Corydoras or Guppies, and estimated quantity so we can confirm the order options and prepare a quote.",
   },
   {
     q: "Which countries do you ship to?",

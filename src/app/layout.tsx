@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { absoluteUrl, getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -8,27 +9,28 @@ const inter = Inter({
   display: "swap",
 });
 
+const siteUrl = getSiteUrl();
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://export.siripku.id"),
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Siripku Export — Premium Freshwater Ornamental Fish Exporter from Indonesia",
+    default: "Siripku Export — Freshwater Shrimp, Corydoras & Guppy Supplier from Indonesia",
     template: "%s | Siripku Export",
   },
   description:
-    "Indonesia's leading freshwater ornamental fish exporter. Premium quality guppies, discus, bettas, tetras, corydoras & exotic tropical fish. Worldwide shipping with export-grade quality control.",
+    "Explore freshwater shrimp from our Neo Caridina and Caridina promotional list, alongside Corydoras and Guppies from Indonesia. Request current availability and a wholesale quote.",
   keywords: [
-    "freshwater ornamental fish exporter",
+    "freshwater shrimp exporter",
+    "Neo Caridina shrimp",
+    "Caridina shrimp",
+    "shrimp supplier Indonesia",
+    "Corydoras exporter",
     "tropical fish exporter Indonesia",
     "guppy exporter",
-    "discus exporter",
     "aquarium fish supplier",
     "ornamental fish wholesale",
     "live fish export Indonesia",
     "Indonesian tropical fish exporter",
-    "betta exporter",
-    "tetra exporter",
-    "corydoras exporter",
-    "pleco exporter",
     "aquarium fish wholesale",
     "ornamental fish Indonesia",
   ],
@@ -49,11 +51,11 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://export.siripku.id",
+    url: siteUrl,
     siteName: "Siripku Export",
-    title: "Siripku Export — Premium Freshwater Ornamental Fish Exporter from Indonesia",
+    title: "Siripku Export — Freshwater Shrimp, Corydoras & Guppy Supplier",
     description:
-      "Indonesia's leading freshwater ornamental fish exporter. Premium quality tropical fish with worldwide shipping.",
+      "Freshwater shrimp from our Neo Caridina and Caridina promotional list, plus Corydoras and Guppies from Indonesia. Request availability and wholesale pricing.",
     images: [
       {
         url: "/images/hero-fish.png",
@@ -65,42 +67,58 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Siripku Export — Premium Freshwater Ornamental Fish Exporter",
+    title: "Siripku Export — Shrimp, Corydoras & Guppies",
     description:
-      "Indonesia's leading freshwater ornamental fish exporter. Premium quality tropical fish with worldwide shipping.",
+      "Explore our listed Neo Caridina and Caridina shrimp varieties, alongside Corydoras and Guppies. Contact us for current availability.",
     images: ["/images/hero-fish.png"],
   },
   alternates: {
-    canonical: "https://export.siripku.id",
+    canonical: siteUrl,
   },
   verification: {
     google: "Hf-hqnHsGNTfTs-KmBGQfCMuHiFoKfZcLbU3DRdWWAw",
   },
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "Siripku Export",
-  url: "https://export.siripku.id",
-  logo: "https://export.siripku.id/images/logo.png",
-  description:
-    "Indonesia's leading freshwater ornamental fish exporter supplying premium quality tropical aquarium fish worldwide.",
-  address: {
-    "@type": "PostalAddress",
-    addressCountry: "ID",
-    addressRegion: "Indonesia",
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${siteUrl}/#organization`,
+    name: "Siripku Export",
+    url: siteUrl,
+    logo: {
+      "@type": "ImageObject",
+      url: absoluteUrl("/logo.png"),
+    },
+    description:
+      "Freshwater shrimp from the Neo Caridina and Caridina promotional list, alongside Corydoras and Guppies from Indonesia.",
+    address: {
+      "@type": "PostalAddress",
+      addressCountry: "ID",
+      addressRegion: "Indonesia",
+    },
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "sales",
+      availableLanguage: ["English", "Indonesian"],
+    },
+    sameAs: [
+      "https://instagram.com/siripkuexport",
+      "https://facebook.com/siripkuexport",
+    ],
   },
-  contactPoint: {
-    "@type": "ContactPoint",
-    contactType: "sales",
-    availableLanguage: ["English", "Indonesian"],
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${siteUrl}/#website`,
+    name: "Siripku Export",
+    url: siteUrl,
+    publisher: {
+      "@id": `${siteUrl}/#organization`,
+    },
   },
-  sameAs: [
-    "https://instagram.com/siripkuexport",
-    "https://facebook.com/siripkuexport",
-  ],
-};
+];
 
 export default function RootLayout({
   children,

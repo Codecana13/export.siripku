@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { absoluteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Terms of Service | Siripku Export',
   description: 'Terms of Service for Siripku Export - Trading terms, DOA policies, and agreements.',
+  alternates: { canonical: absoluteUrl('/terms-of-service') },
 };
 
 export default function TermsOfServicePage() {

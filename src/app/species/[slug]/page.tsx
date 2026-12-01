@@ -4,6 +4,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import { CheckCircle2, MessageCircle, Shield, Truck, Award, ChevronDown } from 'lucide-react';
+import { absoluteUrl } from '@/lib/site';
 
 const fishData: Record<string, { name: string; title: string; description: string; metaDesc: string; features: string[]; faqs: { q: string; a: string }[] }> = {
   'guppy-exporter': { name: 'Guppy', title: 'Premium Guppy Fish Exporter from Indonesia', description: 'Siripku Export is Indonesia\'s leading guppy fish exporter. We supply premium show-quality guppies to importers worldwide.', metaDesc: 'Premium guppy fish exporter from Indonesia. Show-quality guppies including Halfmoon, Dumbo Ear, Mosaic & 20+ strains. Worldwide shipping.', features: ['20+ premium strains', 'Show-grade quality', 'Minimum 500 pairs', '98% survival guarantee'], faqs: [{ q: 'What guppy strains do you export?', a: 'We export Halfmoon, Dumbo Ear, Mosaic, Full Red, Blue Moscow, Platinum, Cobra, and 15+ more premium varieties.' }, { q: 'What is the MOQ for guppies?', a: 'Minimum order is 500 pairs for standard strains, 200 pairs for premium/rare strains.' }, { q: 'How are guppies packed for shipping?', a: 'Double-sealed bags with pure oxygen, insulated boxes. 72+ hour survival rate guaranteed.' }] },
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const fish = fishData[slug];
   if (!fish) return { title: 'Species Not Found' };
-  return { title: fish.title, description: fish.metaDesc, alternates: { canonical: `https://export.siripku.id/species/${slug}` } };
+  return { title: fish.title, description: fish.metaDesc, alternates: { canonical: absoluteUrl(`/species/${slug}`) } };
 }
 
 export default async function SpeciesPage({ params }: { params: Promise<{ slug: string }> }) {

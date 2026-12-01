@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { absoluteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'CITES Compliance | Siripku Export',
   description: 'Information regarding our strict compliance with CITES regulations for protected ornamental fish species.',
+  alternates: { canonical: absoluteUrl('/cites-compliance') },
 };
 
 export default function CITESCompliancePage() {

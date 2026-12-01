@@ -2,23 +2,44 @@
 
 import { motion, useInView } from "framer-motion";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
+import { getCloudinaryUrl } from "@/lib/cloudinary";
+import { SHRIMP_CATALOG } from "@/lib/shrimp-catalog";
+import { GUPPY_CATALOG } from "@/lib/guppy-catalog";
+import { CORYDORAS_CATALOG } from "@/lib/corydoras-catalog";
+import { CICHLID_MIX_CATALOG } from "@/lib/cichlid-catalog";
 
-const categories = ["All", "Guppy", "Discus", "Betta", "Tetra", "Corydoras", "Facility"];
+const categories = ["All", "Neocaridina", "Caridina", "Guppy", "Corydoras", "Cichlid Mix"];
 
 const galleryItems = [
-  { src: "/images/guppy.png", category: "Guppy", title: "Fancy Guppy Collection", desc: "Moscow Blue, Cobra, and Dumbo Ear varieties" },
-  { src: "/images/discus.png", category: "Discus", title: "Premium Discus", desc: "Pigeon Blood and Turquoise strains" },
-  { src: "/images/betta.png", category: "Betta", title: "Show-Grade Betta", desc: "Halfmoon and Plakat varieties" },
-  { src: "/images/tetra.png", category: "Tetra", title: "Neon Tetra School", desc: "Cardinal and Neon Tetras" },
-  { src: "/images/corydoras.png", category: "Corydoras", title: "Corydoras Selection", desc: "Panda and Sterbai species" },
-  { src: "/images/hero-fish.png", category: "Facility", title: "Export Packing Station", desc: "IATA-standard packing facility" },
-  { src: "/images/guppy.png", category: "Guppy", title: "Red Tuxedo Guppy", desc: "High-grade breeding pairs" },
-  { src: "/images/discus.png", category: "Discus", title: "Blue Diamond Discus", desc: "Premium 4-inch specimens" },
-  { src: "/images/betta.png", category: "Betta", title: "Giant Betta", desc: "Competition-grade giants" },
-  { src: "/images/tetra.png", category: "Tetra", title: "Ember Tetra", desc: "Vibrant nano schooling fish" },
-  { src: "/images/hero-fish.png", category: "Facility", title: "Quarantine Facility", desc: "Temperature-controlled quarantine room" },
-  { src: "/images/corydoras.png", category: "Corydoras", title: "Pygmy Corydoras", desc: "Nano tank specialists" },
+  ...SHRIMP_CATALOG.map((shrimp) => ({
+    src: getCloudinaryUrl(shrimp.publicId, { watermark: true }),
+    category: shrimp.category,
+    title: shrimp.name,
+    desc: `${shrimp.category} freshwater shrimp`,
+    aspect: "1:1",
+  })),
+  ...GUPPY_CATALOG.map((guppy) => ({
+    src: getCloudinaryUrl(guppy.publicId, { watermark: true }),
+    category: "Guppy",
+    title: guppy.name,
+    desc: "Poecilia reticulata ornamental guppy",
+    aspect: "16:9",
+  })),
+  ...CORYDORAS_CATALOG.map((cory) => ({
+    src: getCloudinaryUrl(cory.publicId, { watermark: true }),
+    category: "Corydoras",
+    title: cory.name,
+    desc: "Corydoras freshwater bottom-dweller",
+    aspect: "1:1",
+  })),
+  ...CICHLID_MIX_CATALOG.map((cichlid) => ({
+    src: getCloudinaryUrl(cichlid.publicId, { watermark: true }),
+    category: "Cichlid Mix",
+    title: cichlid.name,
+    desc: `${cichlid.tradeName} (${cichlid.scientific})`,
+    aspect: cichlid.aspectRatio,
+  })),
 ];
 
 export default function Gallery() {
@@ -26,6 +47,18 @@ export default function Gallery() {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const [activeCategory, setActiveCategory] = useState("All");
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
+
+  useEffect(() => {
+    const handleSelectCategory = (e: Event) => {
+      const customEvent = e as CustomEvent<string>;
+      if (customEvent.detail && categories.includes(customEvent.detail)) {
+        setActiveCategory(customEvent.detail);
+      }
+    };
+
+    window.addEventListener("selectGalleryCategory", handleSelectCategory);
+    return () => window.removeEventListener("selectGalleryCategory", handleSelectCategory);
+  }, []);
 
   const filtered =
     activeCategory === "All"
@@ -51,7 +84,7 @@ export default function Gallery() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6"
           >
-            Our <span className="gradient-text">Fish Gallery</span>
+            Our <span className="gradient-text">Featured Products</span>
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -59,7 +92,7 @@ export default function Gallery() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg text-gray-400 max-w-2xl mx-auto"
           >
-            Browse our curated selection of export-quality ornamental fish and state-of-the-art facilities.
+            Discover shrimp varieties from our promotional list, alongside Corydoras and Guppies.
           </motion.p>
         </div>
 
@@ -86,40 +119,39 @@ export default function Gallery() {
         </motion.div>
 
         {/* Gallery Grid */}
-        <motion.div
-          layout
-          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
-        >
+        <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {filtered.map((item, i) => (
-            <motion.div
+            <motion.button
+              type="button"
               key={`${item.title}-${i}`}
               layout
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ duration: 0.4, delay: i * 0.05 }}
-              className="relative group cursor-pointer rounded-2xl overflow-hidden aspect-square"
+              className="group overflow-hidden rounded-2xl bg-slate-900 text-left"
               onClick={() => setSelectedImage(i)}
             >
-              <Image
-                src={item.src}
-                alt={`${item.title} - ${item.desc}`}
-                fill
-                className="object-cover transition-transform duration-700 group-hover:scale-110"
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#083344]/95 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+              <div
+                className={`relative overflow-hidden ${
+                  item.aspect === "1:1"
+                    ? "aspect-square bg-slate-950"
+                    : "aspect-[16/9] bg-slate-950"
+                }`}
+              >
+                <Image
+                  src={item.src}
+                  alt={`${item.title} - ${item.desc}`}
+                  fill
+                  className="object-contain p-1 transition-transform duration-700 group-hover:scale-105"
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                />
+              </div>
+              <div className="p-3">
                 <h4 className="text-white font-semibold text-sm">{item.title}</h4>
-                <p className="text-cyan-300/80 text-xs">{item.desc}</p>
+                <p className="text-cyan-300/80 text-xs">{item.category}</p>
               </div>
-              {/* Category badge */}
-              <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-cyan-500/80 text-white">
-                  {item.category}
-                </span>
-              </div>
-            </motion.div>
+            </motion.button>
           ))}
         </motion.div>
       </div>
@@ -136,11 +168,15 @@ export default function Gallery() {
           <motion.div
             initial={{ scale: 0.8 }}
             animate={{ scale: 1 }}
-            className="relative max-w-4xl w-full aspect-video rounded-2xl overflow-hidden"
+            className={`relative max-w-4xl w-full rounded-2xl overflow-hidden ${
+              filtered[selectedImage]?.aspect === "1:1"
+                ? "aspect-square max-h-[80vh] bg-slate-950"
+                : "aspect-video bg-slate-950"
+            }`}
           >
             <Image
-              src={filtered[selectedImage]?.src || ""}
-              alt={filtered[selectedImage]?.title || ""}
+              src={filtered[selectedImage].src}
+              alt={`${filtered[selectedImage].title} - ${filtered[selectedImage].desc}`}
               fill
               className="object-contain"
             />

@@ -4,15 +4,11 @@ import { motion, useInView } from "framer-motion";
 import { useRef, useState } from "react";
 
 const fishOptions = [
-  "Guppy",
-  "Discus",
-  "Betta",
-  "Tetra",
+  "Shrimp (Neo Caridina)",
+  "Shrimp (Caridina)",
   "Corydoras",
-  "Pleco",
-  "Arowana",
-  "Flowerhorn",
-  "Other / Mixed Species",
+  "Guppy",
+  "Mixed order (Shrimp, Corydoras & Guppy)",
 ];
 
 export default function InquiryForm() {
@@ -212,18 +208,17 @@ export default function InquiryForm() {
               Ready to <span className="gradient-text">Import?</span>
             </h2>
             <p className="text-lg text-gray-400 mb-8 leading-relaxed">
-              Submit your inquiry and our export team will respond within 2 hours with 
-              pricing, availability, and shipping details tailored to your market.
+              Tell us which shrimp varieties, Corydoras, or Guppies you are interested in.
+              Our export team will confirm availability and prepare a wholesale quote.
             </p>
 
             {/* Benefits */}
             <div className="space-y-4 mb-10">
               {[
-                "No minimum commitment — start with a trial order",
-                "Custom species selection for your market",
-                "Competitive wholesale pricing with volume discounts",
-                "Complete export documentation included",
-                "DOA guarantee on qualifying shipments",
+                "Choose from the listed Neo Caridina and Caridina shrimp varieties",
+                "Request Corydoras and Guppy availability",
+                "Ask for product-specific quantities and wholesale pricing",
+                "Confirm shipping options and export documentation with our team",
               ].map((benefit, i) => (
                 <div key={i} className="flex items-start gap-3">
                   <div className="w-5 h-5 rounded-full bg-cyan-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -249,7 +244,7 @@ export default function InquiryForm() {
               </div>
               <div className="flex items-center gap-3 text-gray-300">
                 <span className="text-cyan-400">🌐</span>
-                <span>export.siripku.id</span>
+                <span>siripku.com</span>
               </div>
               <div className="flex items-center gap-3 text-gray-300">
                 <span className="text-cyan-400">📍</span>
@@ -281,8 +276,8 @@ export default function InquiryForm() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
-                  <h3 className="text-xl font-bold text-white mb-2">Export Inquiry Form</h3>
-                  <p className="text-sm text-gray-400 mb-6">Fill in the details below and we&apos;ll prepare a quotation for you.</p>
+                  <h3 className="text-xl font-bold text-white mb-2">Product Inquiry Form</h3>
+                  <p className="text-sm text-gray-400 mb-6">Tell us your preferred products and quantities to request a wholesale quote.</p>
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
@@ -348,14 +343,14 @@ export default function InquiryForm() {
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="inquiry-fish" className="block text-sm text-gray-300 mb-1.5 font-medium">Fish Interest *</label>
+                      <label htmlFor="inquiry-fish" className="block text-sm text-gray-300 mb-1.5 font-medium">Product Interest *</label>
                       <select
                         id="inquiry-fish"
                         name="fish"
                         required
                         className="form-input appearance-none cursor-pointer"
                       >
-                        <option value="">Select fish type</option>
+                        <option value="">Select a product</option>
                         {fishOptions.map((fish) => (
                           <option key={fish} value={fish} className="bg-[#0f172a]">
                             {fish}
@@ -382,7 +377,7 @@ export default function InquiryForm() {
                       name="message"
                       rows={4}
                       className="form-input resize-none"
-                      placeholder="Tell us about your requirements, preferred species, sizes, etc."
+                      placeholder="List preferred shrimp varieties, Corydoras or Guppies, sizes, and other requirements."
                     />
                   </div>
 

@@ -138,7 +138,7 @@ export default function SEOSidebar({ articleData, onChange }: SEOSidebarProps) {
           </div>
         </Field>
         <Field label="Canonical URL">
-          <input className="admin-input text-xs" value={articleData.canonicalUrl} onChange={e => onChange('canonicalUrl', e.target.value)} placeholder="https://export.siripku.id/blog/..." />
+          <input className="admin-input text-xs" value={articleData.canonicalUrl} onChange={e => onChange('canonicalUrl', e.target.value)} placeholder="https://siripku.com/blog/..." />
         </Field>
         <Field label="OG Image URL">
           <input className="admin-input text-xs" value={articleData.ogImage} onChange={e => onChange('ogImage', e.target.value)} placeholder="Open Graph image URL" />

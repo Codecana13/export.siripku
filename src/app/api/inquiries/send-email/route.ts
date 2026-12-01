@@ -1,8 +1,6 @@
 import { Resend } from 'resend';
 import { NextResponse } from 'next/server';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 // Strict email validation function
 const validateEmail = (email: string): boolean => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -27,6 +25,18 @@ const isSpamEmail = (email: string): boolean => {
 
 export async function POST(request: Request) {
   try {
+    // Check if API key exists
+    if (!process.env.RESEND_API_KEY) {
+      console.error('RESEND_API_KEY is not set in environment variables');
+      return NextResponse.json(
+        { error: 'Email service is not configured' },
+        { status: 500 }
+      );
+    }
+
+    // Initialize Resend at runtime (not build time)
+    const resend = new Resend(process.env.RESEND_API_KEY);
+
     const body = await request.json();
     
     const {
@@ -65,8 +75,9 @@ export async function POST(request: Request) {
     }
 
     // Email to admin
+    const fromEmail = process.env.RESEND_FROM_EMAIL || 'noreply@siripku.com';
     const adminEmailResult = await resend.emails.send({
-      from: 'noreply@export.siripku.id',
+      from: fromEmail,
       to: 'export.siripku@gmail.com',
       subject: `New Export Inquiry from ${name} (${company})`,
       html: `
@@ -114,7 +125,7 @@ export async function POST(request: Request) {
 
     // Confirmation email to user
     const userEmailResult = await resend.emails.send({
-      from: 'noreply@export.siripku.id',
+      from: fromEmail,
       to: email,
       subject: 'Your Inquiry Has Been Received - Siripku Export',
       html: `
@@ -154,7 +165,7 @@ export async function POST(request: Request) {
 
           <p style="color: #999; font-size: 12px; text-align: center; margin-top: 30px;">
             Siripku Export - Premium Ornamental Fish from Indonesia<br>
-            export.siripku.id
+            siripku.com
           </p>
         </div>
       `,

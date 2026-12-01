@@ -39,21 +39,25 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
   let articlePages: MetadataRoute.Sitemap = [];
 
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
-    const { data: articles } = await supabase
-      .from('articles')
-      .select('slug, updated_at, created_at')
-      .eq('status', 'published')
-      .order('updated_at', { ascending: false });
+    try {
+      const supabase = await createServerSupabaseClient();
+      const { data: articles } = await supabase
+        .from('articles')
+        .select('slug, updated_at, created_at')
+        .eq('status', 'published')
+        .order('updated_at', { ascending: false });
 
-    articlePages = (articles ?? [])
-    .filter((article) => article.slug)
-      .map((article) => ({
-        url: absoluteUrl(`/blog/${article.slug}`),
-        lastModified: new Date(article.updated_at || article.created_at || Date.now()),
-        changeFrequency: 'weekly' as const,
-        priority: 0.7,
-      }));
+      articlePages = (articles ?? [])
+        .filter((article) => article.slug)
+        .map((article) => ({
+          url: absoluteUrl(`/blog/${article.slug}`),
+          lastModified: new Date(article.updated_at || article.created_at || Date.now()),
+          changeFrequency: 'weekly' as const,
+          priority: 0.7,
+        }));
+    } catch (error) {
+      console.error('Failed to load published articles for sitemap:', error);
+    }
   }
 
   return [...staticPages, ...speciesPages, ...categoryPages, ...articlePages];

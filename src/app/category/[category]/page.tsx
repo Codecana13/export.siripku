@@ -4,6 +4,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import { ArrowRight, Tag, Calendar } from 'lucide-react';
+import { absoluteUrl } from '@/lib/site';
 
 const categoryData: Record<string, { name: string; description: string }> = {
   'export-guides': { name: 'Export Guides', description: 'Comprehensive guides for importing ornamental fish from Indonesia.' },
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   return {
     title: cat ? `${cat.name} — Siripku Export Blog` : 'Category',
     description: cat?.description || 'Browse articles by category.',
-    alternates: { canonical: `https://export.siripku.id/category/${category}` },
+    alternates: { canonical: absoluteUrl(`/category/${category}`) },
   };
 }
 

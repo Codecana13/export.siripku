@@ -4,6 +4,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import { Calendar, User, Clock, ArrowLeft, MessageCircle, Tag } from 'lucide-react';
+import { absoluteUrl } from '@/lib/site';
 
 const mockGuide = {
   title: 'How to Start Importing Tropical Fish from Indonesia',
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${mockGuide.title} | Siripku Export`,
     description: `Expert export guide: ${mockGuide.title}. Step-by-step instructions for international fish importers from Siripku Export Indonesia.`,
-    alternates: { canonical: `https://export.siripku.id/export-guides/${slug}` },
+    alternates: { canonical: absoluteUrl(`/export-guides/${slug}`) },
   };
 }
 
@@ -61,7 +62,7 @@ export default async function ExportGuidePage({ params }: { params: Promise<{ sl
               <span className="flex items-center gap-1"><Clock className="w-4 h-4" />{mockGuide.readTime}</span>
             </div>
           </header>
-          <div className="prose prose-invert prose-cyan max-w-none prose-lg prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-p:text-slate-300 prose-p:leading-relaxed prose-a:text-cyan-400"
+          <div className="article-content prose prose-invert prose-cyan max-w-none prose-lg prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-p:text-slate-300 prose-p:leading-relaxed prose-a:text-cyan-400"
             dangerouslySetInnerHTML={{ __html: mockGuide.content }} />
           <div className="mt-16 glass-card rounded-2xl p-8 text-center">
             <h3 className="text-2xl font-bold mb-3">Ready to Start Importing?</h3>

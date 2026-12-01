@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { absoluteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | Siripku Export',
   description: 'Privacy Policy for Siripku Export - Learn how we collect, use, and protect your data.',
+  alternates: { canonical: absoluteUrl('/privacy-policy') },
 };
 
 export default function PrivacyPolicyPage() {

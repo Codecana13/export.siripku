@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { absoluteUrl } from '@/lib/site';
+import { absoluteUrl, getSiteUrl } from '@/lib/site';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/admin', '/admin/', '/api/', '/api'],
       },
     ],
-    host: absoluteUrl(''),
+    host: getSiteUrl(),
     sitemap: absoluteUrl('/sitemap.xml'),
   };
 }

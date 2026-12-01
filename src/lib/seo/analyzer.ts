@@ -99,7 +99,7 @@ export function analyzeSEO(data: {
   // Internal links
   checks.push({
     id: 'internal_links', label: 'Internal Links', weight: 7,
-    passed: content.includes('href="/') || content.includes('href="https://export.siripku'),
+    passed: content.includes('href="/') || content.includes('href="https://siripku.com'),
     message: 'Add internal links to related content',
   });
 

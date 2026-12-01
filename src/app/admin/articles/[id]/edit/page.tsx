@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import SEOSidebar from '@/components/admin/editor/SEOSidebar';
 import ImageUpload from '@/components/admin/ImageUpload';
+import { absoluteUrl } from '@/lib/site';
 import { ArrowLeft, Save, Eye, Sparkles, PanelRightOpen, PanelRightClose, AlertCircle, CheckCircle, Zap, RefreshCw, Bot, CheckCheck } from 'lucide-react';
 import Link from 'next/link';
 
@@ -172,7 +173,7 @@ export default function EditArticlePage() {
 
       // Generate canonical URL
       if (seo.slug) {
-        handleChange('canonicalUrl', `https://export.siripku.id/blog/${seo.slug}`);
+        handleChange('canonicalUrl', absoluteUrl(`/blog/${seo.slug}`));
       }
 
       setAiProgress('');
@@ -427,6 +428,7 @@ export default function EditArticlePage() {
               {/* Image Upload */}
               <div className="p-4 border-b" style={{ borderColor: 'var(--admin-border)' }}>
                 <ImageUpload 
+                  value={articleData.ogImage}
                   onSuccess={handleImageUpload}
                   onError={(error) => setError(error)}
                   label="Featured Image (OG Image)"

@@ -57,7 +57,7 @@ export default function Footer() {
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2 text-gray-400">
                 <span className="text-cyan-400">🌐</span>
-                <span>export.siripku.id</span>
+                <span>siripku.com</span>
               </div>
               <div className="flex items-center gap-2 text-gray-400">
                 <span className="text-cyan-400">📧</span>

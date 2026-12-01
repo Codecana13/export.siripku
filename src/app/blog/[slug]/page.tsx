@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import { Calendar, User, Tag, Clock, MessageCircle, ChevronRight } from 'lucide-react';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { absoluteUrl, getSiteUrl, normalizeSiteDomain } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,16 +23,31 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return { title: 'Article Not Found' };
   }
 
+  const canonicalUrl = article.canonical_url
+    ? normalizeSiteDomain(article.canonical_url)
+    : absoluteUrl(`/blog/${slug}`);
+  const title = article.seo_title || article.title || 'Article';
+  const description = article.meta_description || '';
+
   return {
-    title: article.seo_title || article.title || 'Article',
-    description: article.meta_description || '',
-    alternates: { canonical: `https://export.siripku.id/blog/${slug}` },
+    title,
+    description,
+    alternates: { canonical: canonicalUrl },
     openGraph: {
-      title: article.seo_title || article.title || 'Article',
-      description: article.meta_description || '',
+      title,
+      description,
+      url: canonicalUrl,
       type: 'article',
       publishedTime: article.created_at || new Date().toISOString(),
+      modifiedTime: article.updated_at || article.created_at || new Date().toISOString(),
       authors: ['Siripku Export'],
+      ...(article.og_image ? { images: [{ url: article.og_image, alt: article.title || 'Article' }] } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      ...(article.og_image ? { images: [article.og_image] } : {}),
     },
   };
 }
@@ -81,26 +97,43 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     relatedArticles = otherArticles;
   }
 
+  const canonicalUrl = article.canonical_url
+    ? normalizeSiteDomain(article.canonical_url)
+    : absoluteUrl(`/blog/${slug}`);
+  const siteUrl = getSiteUrl();
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: article.title || 'Article',
     description: article.meta_description || '',
-    author: { '@type': 'Organization', name: 'Siripku Export' },
-    publisher: { '@type': 'Organization', name: 'Siripku Export', logo: { '@type': 'ImageObject', url: 'https://export.siripku.id/images/logo.png' } },
+    image: article.og_image || absoluteUrl('/images/hero-fish.png'),
+    author: { '@type': 'Organization', name: 'Siripku Export', url: siteUrl },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Siripku Export',
+      url: siteUrl,
+      logo: { '@type': 'ImageObject', url: absoluteUrl('/logo.png') },
+    },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
     datePublished: article.created_at || new Date().toISOString(),
-    url: `https://export.siripku.id/blog/${slug}`,
+    dateModified: article.updated_at || article.created_at || new Date().toISOString(),
+    url: canonicalUrl,
   };
 
   const breadcrumbLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://export.siripku.id' },
-      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://export.siripku.id/blog' },
-      { '@type': 'ListItem', position: 3, name: article.title || 'Article', item: `https://export.siripku.id/blog/${slug}` },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: absoluteUrl('/blog') },
+      { '@type': 'ListItem', position: 3, name: article.title || 'Article', item: canonicalUrl },
     ],
   };
+
+  const normalizedCustomSchema = article.schema_markup
+    ? normalizeSiteDomain(article.schema_markup.trim())
+    : '';
 
   const formatDate = (dateStr: string) => {
     try {
@@ -137,8 +170,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <Navbar />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
-      {article.schema_markup && (
-        <div dangerouslySetInnerHTML={{ __html: article.schema_markup }} />
+      {normalizedCustomSchema && (
+        normalizedCustomSchema.startsWith('<script') ? (
+          <div dangerouslySetInnerHTML={{ __html: normalizedCustomSchema }} />
+        ) : (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: normalizedCustomSchema }} />
+        )
       )}
 
       <div className="pt-24 pb-20 px-4">
@@ -199,7 +236,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             )}
 
             {/* Content */}
-            <div className="prose prose-invert prose-cyan max-w-none prose-lg prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4 prose-h3:text-xl prose-p:text-slate-300 prose-p:leading-relaxed prose-li:text-slate-300 prose-blockquote:border-cyan-500 prose-blockquote:text-slate-300 prose-a:text-cyan-400"
+            <div className="article-content prose prose-invert prose-cyan max-w-none prose-lg prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4 prose-h3:text-xl prose-p:text-slate-300 prose-p:leading-relaxed prose-li:text-slate-300 prose-blockquote:border-cyan-500 prose-blockquote:text-slate-300 prose-a:text-cyan-400"
               dangerouslySetInnerHTML={{ __html: htmlContent }} />
 
             {/* CTA */}

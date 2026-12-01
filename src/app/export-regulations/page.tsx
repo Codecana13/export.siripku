@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { absoluteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Export Regulations | Siripku Export',
   description: 'Understand the export regulations, documentation, and CITES compliance for importing ornamental fish from Indonesia.',
+  alternates: { canonical: absoluteUrl('/export-regulations') },
 };
 
 export default function ExportRegulationsPage() {

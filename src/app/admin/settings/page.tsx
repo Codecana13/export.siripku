@@ -55,7 +55,7 @@ export default function SettingsPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--admin-text-secondary)' }}>Site URL</label>
-                  <input className="admin-input" defaultValue="https://export.siripku.id" />
+                  <input className="admin-input" defaultValue="https://siripku.com" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--admin-text-secondary)' }}>WhatsApp Number</label>
@@ -78,9 +78,9 @@ export default function SettingsPage() {
               </div>
               <div className="space-y-3">
                 {[
-                  { name: 'Admin User', email: 'admin@siripku.id', role: 'super_admin' },
-                  { name: 'Sarah Editor', email: 'sarah@siripku.id', role: 'seo_editor' },
-                  { name: 'Mike Writer', email: 'mike@siripku.id', role: 'content_writer' },
+                  { name: 'Admin User', email: 'admin@siripku.com', role: 'super_admin' },
+                  { name: 'Sarah Editor', email: 'sarah@siripku.com', role: 'seo_editor' },
+                  { name: 'Mike Writer', email: 'mike@siripku.com', role: 'content_writer' },
                 ].map((member, i) => (
                   <div key={i} className="flex items-center justify-between p-4 rounded-xl" style={{ background: 'var(--admin-input-bg)' }}>
                     <div className="flex items-center gap-3">

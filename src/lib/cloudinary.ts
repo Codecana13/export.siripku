@@ -41,8 +41,18 @@ export function getCloudinaryUrl(publicId: string, options?: {
   height?: number;
   crop?: string;
   quality?: string;
+  version?: number | string;
+  watermark?: boolean | {
+    publicId?: string;
+    width?: number;
+    opacity?: number;
+    gravity?: string;
+    x?: number;
+    y?: number;
+  };
 }): string {
-  const baseUrl = `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`;
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'dxnj8mv51';
+  const baseUrl = `https://res.cloudinary.com/${cloudName}/image/upload`;
   
   const transformations = [];
   
@@ -51,7 +61,19 @@ export function getCloudinaryUrl(publicId: string, options?: {
   if (options?.crop) transformations.push(`c_${options.crop}`);
   if (options?.quality) transformations.push(`q_${options.quality}`);
   
-  const transform = transformations.length > 0 ? `/${transformations.join(',')}` : '';
+  if (options?.watermark) {
+    const wm = typeof options.watermark === 'object' ? options.watermark : {};
+    const wmId = (wm.publicId || 'siripku/brand/logo').replace(/\//g, ':');
+    const wWidth = wm.width || 130;
+    const wOpacity = wm.opacity || 60;
+    const wGravity = wm.gravity || 'south_east';
+    const wX = wm.x ?? 24;
+    const wY = wm.y ?? 24;
+    transformations.push(`l_${wmId},w_${wWidth},o_${wOpacity},g_${wGravity},x_${wX},y_${wY}`);
+  }
   
-  return `${baseUrl}${transform}/${publicId}`;
+  const transform = transformations.length > 0 ? `/${transformations.join(',')}` : '';
+  const versionSegment = options?.version ? `/v${options.version}` : '';
+  
+  return `${baseUrl}${transform}${versionSegment}/${publicId}`;
 }

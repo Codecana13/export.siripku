@@ -5,13 +5,20 @@ import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import { Calendar, User, ArrowRight, Tag } from 'lucide-react';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { absoluteUrl } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Blog — Ornamental Fish Export Guides & Industry Insights',
   description: 'Expert guides on ornamental fish export from Indonesia. Learn about guppies, discus, bettas, shipping standards, and international trade tips from Siripku Export.',
-  alternates: { canonical: 'https://export.siripku.id/blog' },
+  alternates: { canonical: absoluteUrl('/blog') },
+  openGraph: {
+    title: 'Blog — Ornamental Fish Export Guides & Industry Insights',
+    description: 'Expert guides on ornamental fish export from Indonesia. Learn about guppies, discus, bettas, shipping standards, and international trade tips from Siripku Export.',
+    url: absoluteUrl('/blog'),
+    type: 'website',
+  },
 };
 
 export default async function BlogPage() {

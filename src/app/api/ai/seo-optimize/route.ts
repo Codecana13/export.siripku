@@ -39,7 +39,7 @@ Content: ${articleSnippet}
 ${relatedContext}
 
 Return ONLY this JSON:
-{"seoTitle":"compelling title 30-60 chars with keyword","metaDescription":"description 120-160 chars with keyword","focusKeyword":"2-5 main keywords separated by commas (e.g., koi fish, export, indonesia)","schemaMarkup":"<script type=\\"application/ld+json\\">{\\"@context\\":\\"https://schema.org\\",\\"@type\\":\\"Article\\",\\"headline\\":\\"title\\"}...</script>","slug":"url-slug-with-keyword","tags":["tag1","tag2","tag3"],"category":"one of: export-guides, species, industry, care","internalLinks":[{"phrase":"exact phrase found in content","slug":"target-slug"}]}
+{"seoTitle":"compelling title 30-60 chars with keyword","metaDescription":"description 120-160 chars with keyword","focusKeyword":"2-5 main keywords separated by commas (e.g., koi fish, export, indonesia)","schemaMarkup":"<script type=\\"application/ld+json\\">{\\"@context\\":\\"https://schema.org\\",\\"@type\\":\\"Article\\",\\"headline\\":\\"title\\",\\"url\\":\\"https://siripku.com/blog/slug\\",\\"publisher\\":{\\"@type\\":\\"Organization\\",\\"name\\":\\"Siripku Export\\",\\"url\\":\\"https://siripku.com\\"}}</script>","slug":"url-slug-with-keyword","tags":["tag1","tag2","tag3"],"category":"one of: export-guides, species, industry, care","internalLinks":[{"phrase":"exact phrase found in content","slug":"target-slug"}]}
 
 DO NOT INCLUDE ANY THINKING OR EXPLANATIONS.`;
 
