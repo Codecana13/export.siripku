@@ -1,0 +1,108 @@
+name: Publish Draft Articles
+
+on:
+  schedule:
+    - cron: '0 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      batch_size:
+        description: 'Number of oldest drafts to publish per run'
+        required: false
+        default: '4'
+      dry_run:
+        description: 'Preview without updating Supabase (true/false)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  publish-batch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish oldest draft batch (4 every 3 hours)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '4' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import json
+          import os
+          import urllib.parse
+          import urllib.request
+
+          sb_url = os.environ["SUPABASE_URL"].rstrip("/")
+          sb_key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+          batch_size = max(1, int(os.environ.get("BATCH_SIZE", "4")))
+          dry_run = os.environ.get("DRY_RUN", "false").lower() == "true"
+
+          def sb_req(path, method="GET", payload=None, extra=None):
+              headers = {"apikey": sb_key, "Authorization": f"Bearer {sb_key}"}
+              data = None
+              if payload is not None:
+                  headers["Content-Type"] = "application/json"
+                  data = json.dumps(payload).encode("utf-8")
+              if extra:
+                  headers.update(extra)
+              req = urllib.request.Request(f"{sb_url}/rest/v1/{path}", data=data, headers=headers, method=method)
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  raw = resp.read().decode("utf-8")
+                  return json.loads(raw) if raw else None
+
+          def disable_self():
+              token = os.environ.get("GITHUB_TOKEN")
+              repo = os.environ.get("GITHUB_REPOSITORY")
+              if not token or not repo:
+                  return
+              url = f"https://api.github.com/repos/{repo}/actions/workflows/publish-drafts.yml/disable"
+              req = urllib.request.Request(
+                  url,
+                  data=b"",
+                  headers={
+                      "Authorization": f"Bearer {token}",
+                      "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                  },
+                  method="PUT",
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=20):
+                      print("Workflow disabled automatically (0 drafts remaining).")
+              except Exception as exc:
+                  print(f"Note: could not auto-disable workflow: {exc}")
+
+          drafts = sb_req(f"articles?select=id,slug,title,created_at&status=eq.draft&order=created_at.asc&limit={batch_size}") or []
+          if not drafts:
+              print("No draft articles remaining.")
+              if not dry_run:
+                  disable_self()
+              raise SystemExit(0)
+
+          slugs = [d["slug"] for d in drafts]
+          if dry_run:
+              print(f"[DRY RUN] Would publish {len(drafts)} draft(s): {slugs}")
+              raise SystemExit(0)
+
+          now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
+          ids_param = urllib.parse.quote(",".join(d["id"] for d in drafts), safe=",")
+          sb_req(
+              f"articles?id=in.({ids_param})",
+              method="PATCH",
+              payload={"status": "published", "updated_at": now_iso},
+              extra={"Prefer": "return=minimal"},
+          )
+
+          remaining = len(sb_req("articles?select=id&status=eq.draft") or [])
+          print(f"Published {len(drafts)} article(s): {slugs}")
+          print(f"Remaining drafts: {remaining}")
+
+          if remaining == 0:
+              disable_self()
+          PY
