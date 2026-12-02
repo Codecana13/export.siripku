@@ -1,6 +1,5 @@
 'use client';
 
-import { useAuth } from '@/contexts/AuthContext';
 import {
   FileText, Users, MessageSquare, TrendingUp,
   Eye, ArrowUpRight, Clock, Plus, BarChart3,
@@ -38,27 +37,13 @@ const quickActions = [
 ];
 
 export default function AdminDashboard() {
-  const { profile, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="space-y-6 admin-fade-in">
-        <div className="admin-skeleton h-8 w-64" />
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          {[1,2,3,4].map(i => <div key={i} className="admin-skeleton h-32 rounded-2xl" />)}
-        </div>
-        <div className="admin-skeleton h-96 rounded-2xl" />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6 admin-fade-in">
       {/* Welcome Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold" style={{ color: 'var(--admin-text)' }}>
-            Welcome back, {profile?.full_name || 'Admin'} 👋
+            Welcome back, Admin 👋
           </h1>
           <p className="text-sm mt-1" style={{ color: 'var(--admin-text-muted)' }}>
             Here&apos;s what&apos;s happening with your export content today.
