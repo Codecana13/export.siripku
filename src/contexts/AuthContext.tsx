@@ -53,21 +53,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(authUser);
 
         if (authUser) {
-          try {
-            const { data: profileData, error: profileErr } = await supabase
-              .from('profiles')
-              .select('*')
-              .eq('id', authUser.id)
-              .single();
-
-            if (profileData && !profileErr) {
-              setProfile(profileData as Profile);
-            } else {
-              setProfile(null);
-            }
-          } catch {
-            setProfile(null);
-          }
+          const { data: isCmsUser } = await supabase.rpc('is_cms_user');
+          setProfile(isCmsUser ? {
+            id: authUser.id,
+            email: authUser.email || '',
+            full_name: authUser.user_metadata?.full_name || 'Admin',
+            avatar_url: null,
+            role: 'super_admin',
+          } : null);
         }
       } catch (error) {
         console.error('Auth error:', error);
@@ -84,20 +77,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async (_event: AuthChangeEvent, session: Session | null) => {
         setUser(session?.user ?? null);
         if (session?.user) {
-          try {
-            const { data: profileData } = await supabase
-              .from('profiles')
-              .select('*')
-              .eq('id', session.user.id)
-              .single();
-            if (profileData) {
-              setProfile(profileData as Profile);
-            } else {
-              setProfile(null);
-            }
-          } catch {
-            setProfile(null);
-          }
+          const { data: isCmsUser } = await supabase.rpc('is_cms_user');
+          setProfile(isCmsUser ? {
+            id: session.user.id,
+            email: session.user.email || '',
+            full_name: session.user.user_metadata?.full_name || 'Admin',
+            avatar_url: null,
+            role: 'super_admin',
+          } : null);
         } else {
           setProfile(null);
         }

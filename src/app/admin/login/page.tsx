@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Fish, Eye, EyeOff, ArrowRight, Waves } from 'lucide-react';
 
@@ -11,7 +10,6 @@ export default function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,10 +31,18 @@ export default function AdminLoginPage() {
 
       if (error) {
         setError(error.message);
-      } else {
-        router.push('/admin');
-        router.refresh();
+        return;
       }
+
+      const { data: isCmsUser, error: roleError } = await supabase.rpc('is_cms_user');
+      if (roleError || !isCmsUser) {
+        await supabase.auth.signOut();
+        setError('This account is not authorized to access the CMS.');
+        return;
+      }
+
+      await supabase.auth.getSession();
+      window.location.assign('/admin');
     } catch {
       setError('An unexpected error occurred');
     } finally {
