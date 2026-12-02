@@ -43,25 +43,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const getUser = async () => {
       try {
-        const { data: { user: authUser }, error: userError } = await supabase.auth.getUser();
-        if (userError || !authUser) {
+        const { data: { session } } = await supabase.auth.getSession();
+        const authUser = session?.user;
+        if (!authUser) {
           setUser(null);
           setProfile(null);
           return;
         }
 
         setUser(authUser);
-
-        if (authUser) {
-          const { data: isCmsUser } = await supabase.rpc('is_cms_user');
-          setProfile(isCmsUser ? {
-            id: authUser.id,
-            email: authUser.email || '',
-            full_name: authUser.user_metadata?.full_name || 'Admin',
-            avatar_url: null,
-            role: 'super_admin',
-          } : null);
-        }
+        setProfile({
+          id: authUser.id,
+          email: authUser.email || '',
+          full_name: authUser.user_metadata?.full_name || 'Admin',
+          avatar_url: null,
+          role: 'super_admin',
+        });
       } catch (error) {
         console.error('Auth error:', error);
         setUser(null);
