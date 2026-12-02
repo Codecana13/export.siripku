@@ -76,7 +76,10 @@ export const metadata: Metadata = {
     canonical: siteUrl,
   },
   verification: {
-    google: "Hf-hqnHsGNTfTs-KmBGQfCMuHiFoKfZcLbU3DRdWWAw",
+    google: [
+      "Hf-hqnHsGNTfTs-KmBGQfCMuHiFoKfZcLbU3DRdWWAw",
+      "yjNT-k_Zgr0wbMGH7UPIvta5A-Mk06RTosOGcOW_Hqw",
+    ],
   },
 };
 
