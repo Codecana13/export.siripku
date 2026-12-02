@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import { ArrowUpRight, Calendar, Tag } from 'lucide-react';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { isSupabaseConfigured } from '@/lib/supabase/env';
 import { absoluteUrl } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
@@ -27,14 +28,33 @@ function excerpt(article: { meta_description: string | null; content_text: strin
 }
 
 export default async function BlogPage() {
-  const supabase = await createServerSupabaseClient();
-  const { data: dbArticles } = await supabase
-    .from('articles')
-    .select('id, title, slug, meta_description, content_text, category, og_image, created_at, is_featured')
-    .eq('status', 'published')
-    .order('created_at', { ascending: false });
+  let articles: Array<{
+    id: string;
+    title: string;
+    slug: string;
+    meta_description: string | null;
+    content_text: string | null;
+    category: string | null;
+    og_image: string | null;
+    created_at: string | null;
+    is_featured: boolean | null;
+  }> = [];
 
-  const articles = dbArticles ?? [];
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = await createServerSupabaseClient();
+      const { data } = await supabase
+        .from('articles')
+        .select('id, title, slug, meta_description, content_text, category, og_image, created_at, is_featured')
+        .eq('status', 'published')
+        .order('created_at', { ascending: false });
+      articles = data ?? [];
+    } catch (error) {
+      console.error('Failed to load published blog articles:', error);
+    }
+  }
+
+
   const featured = articles.find((article) => article.is_featured) ?? articles[0];
   const rest = articles.filter((article) => article.id !== featured?.id);
 
