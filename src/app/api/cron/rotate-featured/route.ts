@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { createServiceSupabaseClient } from '@/lib/supabase/service';
 
@@ -77,6 +77,7 @@ async function rotateFeaturedArticle() {
     throw new Error(setError.message);
   }
 
+  revalidateTag('blog-articles', { expire: 0 });
   revalidatePath('/blog');
   revalidatePath(`/blog/${next.slug}`);
 

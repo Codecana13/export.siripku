@@ -1,207 +1,346 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Calendar, Search, Tag, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ChevronLeft, ChevronRight, Search, Tag, X } from 'lucide-react';
+import BlogCard from '@/components/blog/BlogCard';
+import type { BlogListItem } from '@/lib/blog/catalog';
 
-export interface BlogListItem {
-  id: string;
-  title: string;
-  slug: string;
-  meta_description: string | null;
-  content_text: string | null;
-  category: string | null;
-  og_image: string | null;
-  created_at: string | null;
-  is_featured: boolean | null;
+interface BlogCatalogProps {
+  featured: BlogListItem | null;
+  articles: BlogListItem[];
+  categories: string[];
+  page: number;
+  totalPages: number;
+  total: number;
+  initialQuery?: string;
+  initialCategory?: string;
 }
 
-function formatDate(date: string | null) {
-  if (!date) return '';
-  return new Intl.DateTimeFormat('en-US', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(date));
+function buildBlogHref(params: {
+  page?: number;
+  q?: string;
+  category?: string;
+}): string {
+  const sp = new URLSearchParams();
+  if (params.q && params.q.trim()) sp.set('q', params.q.trim());
+  if (params.category && params.category.trim()) {
+    sp.set('category', params.category.trim());
+  }
+  if (params.page && params.page > 1) sp.set('page', String(params.page));
+  const qs = sp.toString();
+  return qs ? `/blog?${qs}` : '/blog';
 }
 
-function excerpt(article: { meta_description: string | null; content_text: string | null }) {
-  const content = article.meta_description || article.content_text || '';
-  return content.length > 155 ? `${content.slice(0, 152).trimEnd()}…` : content;
+function getPageItems(current: number, totalPages: number): Array<number | 'ellipsis'> {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+  const pages = new Set<number>([
+    1,
+    totalPages,
+    current - 1,
+    current,
+    current + 1,
+  ]);
+  const valid = Array.from(pages)
+    .filter((n) => n >= 1 && n <= totalPages)
+    .sort((a, b) => a - b);
+
+  const items: Array<number | 'ellipsis'> = [];
+  for (let i = 0; i < valid.length; i++) {
+    if (i > 0 && valid[i] - valid[i - 1] > 1) {
+      items.push('ellipsis');
+    }
+    items.push(valid[i]);
+  }
+  return items;
 }
 
 export default function BlogCatalog({
+  featured,
   articles,
+  categories,
+  page,
+  totalPages,
+  total,
   initialQuery = '',
-}: {
-  articles: BlogListItem[];
-  initialQuery?: string;
-}) {
+  initialCategory = '',
+}: BlogCatalogProps) {
+  const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
-  const trimmed = query.trim().toLowerCase();
 
-  const filtered = useMemo(() => {
-    if (!trimmed) return articles;
-    const terms = trimmed.split(/\s+/).filter(Boolean);
-    return articles.filter((a) => {
-      const haystack = `${a.title} ${a.category || ''} ${a.meta_description || ''} ${a.content_text || ''}`.toLowerCase();
-      return terms.every((term) => haystack.includes(term));
-    });
-  }, [articles, trimmed]);
+  useEffect(() => {
+    const trimmed = query.trim();
+    const initialTrimmed = initialQuery.trim();
+    if (trimmed === initialTrimmed) return;
 
-  const featured = !trimmed
-    ? articles.find((article) => article.is_featured) ?? articles[0]
-    : null;
-  const gridArticles = !trimmed
-    ? articles.filter((article) => article.id !== featured?.id)
-    : filtered;
+    const timer = setTimeout(() => {
+      router.push(
+        buildBlogHref({
+          q: trimmed,
+          category: initialCategory,
+          page: 1,
+        })
+      );
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [query, initialQuery, initialCategory, router]);
+
+  const trimmedInitialQuery = initialQuery.trim();
+  const trimmedCategory = initialCategory.trim();
+  const isFiltered = Boolean(trimmedInitialQuery || trimmedCategory);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    router.push(
+      buildBlogHref({
+        q: query.trim(),
+        category: trimmedCategory,
+        page: 1,
+      })
+    );
+  };
+
+  const pageItems = getPageItems(page, totalPages);
 
   return (
     <div className="mx-auto max-w-7xl">
-      {/* Search Bar */}
-      <form
-        action="/blog"
-        method="get"
-        onSubmit={(e) => e.preventDefault()}
-        className="mb-10"
-      >
-        <div className="relative max-w-2xl">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-cyan-300/80" />
+      {/* Search & Category Filter Bar */}
+      <div className="mb-10 space-y-4">
+        <form
+          action="/blog"
+          method="get"
+          onSubmit={handleSubmit}
+          className="relative"
+          role="search"
+        >
+          {trimmedCategory && (
+            <input type="hidden" name="category" value={trimmedCategory} />
+          )}
+          <Search
+            className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-cyan-400/80"
+            aria-hidden="true"
+          />
           <input
             type="search"
             name="q"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search guides by species, water care, shipping, or keyword..."
+            placeholder="Search export guides by species, water care, or topic..."
             aria-label="Search blog articles"
-            className="w-full rounded-2xl border border-cyan-300/20 bg-slate-900/75 py-3.5 pl-12 pr-12 text-sm text-white placeholder:text-slate-400 outline-none backdrop-blur-md transition-all focus:border-cyan-300/60 focus:ring-2 focus:ring-cyan-400/20"
+            className="w-full rounded-2xl border border-cyan-400/20 bg-slate-900/70 py-3.5 pl-12 pr-12 text-sm text-white placeholder-slate-400 shadow-lg shadow-slate-950/40 backdrop-blur-md transition focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 sm:text-base"
           />
           {query && (
             <button
               type="button"
-              onClick={() => setQuery('')}
+              onClick={() => {
+                setQuery('');
+                router.push(buildBlogHref({ category: trimmedCategory, page: 1 }));
+              }}
               aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
           )}
-        </div>
-        {trimmed && (
-          <p className="mt-3 text-sm text-slate-400">
-            Found <span className="font-semibold text-cyan-300">{filtered.length}</span>{' '}
-            {filtered.length === 1 ? 'article' : 'articles'} matching &ldquo;{query.trim()}&rdquo;
-          </p>
-        )}
-      </form>
+        </form>
 
-      {articles.length === 0 ? (
-        <div className="blog-empty">
-          <Tag className="h-6 w-6 text-cyan-300" />
-          <h2>No published articles yet</h2>
-          <p>Published export guides will appear here.</p>
-        </div>
-      ) : trimmed && gridArticles.length === 0 ? (
-        <div className="blog-empty">
-          <Search className="h-6 w-6 text-cyan-300" />
-          <h2>No matching articles found</h2>
-          <p>Try another keyword such as shrimp, Boraras, Nerite, or shipping.</p>
-          <button
-            type="button"
-            onClick={() => setQuery('')}
-            className="mt-2 rounded-xl border border-cyan-300/30 bg-cyan-300/10 px-4 py-2 text-xs font-semibold text-cyan-200 transition-colors hover:bg-cyan-300/20"
+        {categories.length > 0 && (
+          <nav
+            aria-label="Filter articles by category"
+            className="flex flex-wrap items-center gap-2"
           >
-            Reset search
-          </button>
-        </div>
-      ) : (
-        <>
-          {featured && (
-            <Link href={`/blog/${featured.slug}`} className="blog-featured group">
-              <div className="blog-featured-media">
-                {featured.og_image ? (
-                  <img src={featured.og_image} alt="" className="blog-image" />
+            <Link
+              href={buildBlogHref({ q: trimmedInitialQuery, page: 1 })}
+              className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                !trimmedCategory
+                  ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-200'
+                  : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:border-cyan-400/30 hover:text-white'
+              }`}
+            >
+              All topics
+            </Link>
+            {categories.map((cat) => (
+              <Link
+                key={cat}
+                href={buildBlogHref({
+                  q: trimmedInitialQuery,
+                  category: cat,
+                  page: 1,
+                })}
+                className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                  trimmedCategory === cat
+                    ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-200'
+                    : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:border-cyan-400/30 hover:text-white'
+                }`}
+              >
+                {cat}
+              </Link>
+            ))}
+          </nav>
+        )}
+
+        {isFiltered && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-sm text-slate-400">
+            <span>
+              {total === 0
+                ? 'No matching articles found'
+                : `${total} matching ${total === 1 ? 'article' : 'articles'}${
+                    trimmedInitialQuery ? ` for "${trimmedInitialQuery}"` : ''
+                  }${trimmedCategory ? ` in ${trimmedCategory}` : ''}`}
+            </span>
+            <Link
+              href="/blog"
+              className="text-xs font-medium text-cyan-300 hover:underline"
+            >
+              Reset filters
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {/* Featured Guide (only page 1 when unfiltered) */}
+      {featured && <BlogCard article={featured} variant="featured" priority />}
+
+      {/* Grid Results */}
+      {articles.length > 0 ? (
+        <div className={featured ? 'mt-20' : 'mt-6'}>
+          <div className="mb-8 flex items-end justify-between gap-4 border-b border-cyan-100/10 pb-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
+                {isFiltered
+                  ? 'Filtered guides'
+                  : page > 1
+                    ? `Archive · Page ${page}`
+                    : 'Latest articles'}
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-white">
+                {isFiltered ? 'Matching export guides' : 'Explore more guides'}
+              </h2>
+            </div>
+            <span className="hidden text-sm text-slate-500 sm:block">
+              Page {page} of {totalPages} · {total}{' '}
+              {total === 1 ? 'article' : 'articles'}
+            </span>
+          </div>
+
+          <div className="grid gap-x-7 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+            {articles.map((article, idx) => (
+              <BlogCard
+                key={article.id}
+                article={article}
+                priority={!featured && page === 1 && idx < 3}
+              />
+            ))}
+          </div>
+
+          {/* SEO-Friendly Crawlable Link Pagination */}
+          {totalPages > 1 && (
+            <nav
+              aria-label="Blog pagination"
+              className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-cyan-100/10 pt-8"
+            >
+              <span className="text-sm text-slate-400">
+                Page <strong className="text-white">{page}</strong> of{' '}
+                <strong className="text-white">{totalPages}</strong> ({total} articles)
+              </span>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {page > 1 ? (
+                  <Link
+                    href={buildBlogHref({
+                      page: page - 1,
+                      q: trimmedInitialQuery,
+                      category: trimmedCategory,
+                    })}
+                    rel="prev"
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-400/40 hover:text-cyan-200"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    Prev
+                  </Link>
                 ) : (
-                  <div className="blog-image-placeholder" />
+                  <span className="inline-flex cursor-not-allowed items-center gap-1 rounded-xl border border-slate-800/50 bg-slate-900/30 px-3 py-2 text-xs font-medium text-slate-600">
+                    <ChevronLeft className="h-4 w-4" />
+                    Prev
+                  </span>
+                )}
+
+                {pageItems.map((item, idx) =>
+                  item === 'ellipsis' ? (
+                    <span key={`el-${idx}`} className="px-2 text-xs text-slate-500">
+                      …
+                    </span>
+                  ) : (
+                    <Link
+                      key={item}
+                      href={buildBlogHref({
+                        page: item,
+                        q: trimmedInitialQuery,
+                        category: trimmedCategory,
+                      })}
+                      aria-current={item === page ? 'page' : undefined}
+                      className={`min-w-9 rounded-xl border px-3 py-2 text-center text-xs font-semibold transition ${
+                        item === page
+                          ? 'border-cyan-400/60 bg-cyan-400/15 text-cyan-200'
+                          : 'border-slate-800 bg-slate-900/70 text-slate-300 hover:border-cyan-400/40 hover:text-white'
+                      }`}
+                    >
+                      {item}
+                    </Link>
+                  )
+                )}
+
+                {page < totalPages ? (
+                  <Link
+                    href={buildBlogHref({
+                      page: page + 1,
+                      q: trimmedInitialQuery,
+                      category: trimmedCategory,
+                    })}
+                    rel="next"
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-400/40 hover:text-cyan-200"
+                  >
+                    Next
+                    <ChevronRight className="h-4 w-4" />
+                  </Link>
+                ) : (
+                  <span className="inline-flex cursor-not-allowed items-center gap-1 rounded-xl border border-slate-800/50 bg-slate-900/30 px-3 py-2 text-xs font-medium text-slate-600">
+                    Next
+                    <ChevronRight className="h-4 w-4" />
+                  </span>
                 )}
               </div>
-              <div className="blog-featured-copy">
-                <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300">
-                  <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1.5">
-                    Featured guide
-                  </span>
-                  <span>{featured.category || 'Export guide'}</span>
-                </div>
-                <h2 className="mt-6 text-balance text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl lg:text-5xl">
-                  {featured.title}
-                </h2>
-                <p className="mt-5 max-w-xl text-pretty leading-7 text-slate-400">
-                  {excerpt(featured)}
-                </p>
-                <div className="mt-8 flex items-center justify-between gap-4 text-sm text-slate-400">
-                  <span className="inline-flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-cyan-400" />
-                    {formatDate(featured.created_at)}
-                  </span>
-                  <span className="inline-flex items-center gap-2 font-medium text-cyan-300 transition-transform duration-300 group-hover:translate-x-1">
-                    Read guide <ArrowUpRight className="h-4 w-4" />
-                  </span>
-                </div>
-              </div>
-            </Link>
+            </nav>
           )}
-
-          {gridArticles.length > 0 && (
-            <div className={featured ? 'mt-20' : ''}>
-              <div className="mb-8 flex items-end justify-between gap-4 border-b border-cyan-100/10 pb-5">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
-                    {trimmed ? 'Search results' : 'Latest articles'}
-                  </p>
-                  <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-white">
-                    {trimmed ? 'Matching guides' : 'Explore more guides'}
-                  </h2>
-                </div>
-                <span className="hidden text-sm text-slate-500 sm:block">
-                  {gridArticles.length} {gridArticles.length === 1 ? 'article' : 'articles'}
-                </span>
-              </div>
-              <div className="grid gap-x-7 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
-                {gridArticles.map((article) => (
-                  <Link key={article.id} href={`/blog/${article.slug}`} className="blog-card group">
-                    <div className="blog-card-media">
-                      {article.og_image ? (
-                        <img src={article.og_image} alt="" className="blog-image" />
-                      ) : (
-                        <div className="blog-image-placeholder" />
-                      )}
-                    </div>
-                    <div className="pt-5">
-                      <div className="flex items-center justify-between gap-3 text-xs font-medium text-cyan-300">
-                        <span className="truncate uppercase tracking-[0.14em]">
-                          {article.category || 'Export guide'}
-                        </span>
-                        <span className="shrink-0 text-slate-500">
-                          {formatDate(article.created_at)}
-                        </span>
-                      </div>
-                      <h3 className="mt-3 text-xl font-semibold leading-snug tracking-[-0.025em] text-slate-100 transition-colors group-hover:text-cyan-200">
-                        {article.title}
-                      </h3>
-                      <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-400">
-                        {excerpt(article)}
-                      </p>
-                      <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-cyan-300">
-                        Read article{' '}
-                        <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-        </>
+        </div>
+      ) : (
+        !featured && (
+          <div className="blog-empty">
+            <Tag className="h-6 w-6 text-cyan-300" />
+            <h2>
+              {isFiltered
+                ? 'No matching articles found'
+                : 'No published articles yet'}
+            </h2>
+            <p>
+              {isFiltered
+                ? 'Try a different keyword or reset the active filters.'
+                : 'Published export guides will appear here.'}
+            </p>
+            {isFiltered && (
+              <Link
+                href="/blog"
+                className="mt-4 inline-flex items-center rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-4 py-2 text-sm font-medium text-cyan-200 transition hover:bg-cyan-400/20"
+              >
+                Show all articles
+              </Link>
+            )}
+          </div>
+        )
       )}
     </div>
   );
