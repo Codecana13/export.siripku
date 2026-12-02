@@ -8,8 +8,10 @@ import { SHRIMP_CATALOG } from "@/lib/shrimp-catalog";
 import { GUPPY_CATALOG } from "@/lib/guppy-catalog";
 import { CORYDORAS_CATALOG } from "@/lib/corydoras-catalog";
 import { CICHLID_MIX_CATALOG } from "@/lib/cichlid-catalog";
+import { TETRA_MIX_CATALOG } from "@/lib/tetra-catalog";
+import { BETTA_CATALOG } from "@/lib/betta-catalog";
 
-const categories = ["All", "Neocaridina", "Caridina", "Guppy", "Corydoras", "Cichlid Mix"];
+const categories = ["All", "Neocaridina", "Caridina", "Guppy", "Corydoras", "Cichlid Mix", "Tetra Mix", "Betta"];
 
 const galleryItems = [
   ...SHRIMP_CATALOG.map((shrimp) => ({
@@ -39,6 +41,20 @@ const galleryItems = [
     title: cichlid.name,
     desc: `${cichlid.tradeName} (${cichlid.scientific})`,
     aspect: cichlid.aspectRatio,
+  })),
+  ...TETRA_MIX_CATALOG.map((tetra) => ({
+    src: getCloudinaryUrl(tetra.publicId, { watermark: true }),
+    category: "Tetra Mix",
+    title: tetra.name,
+    desc: `${tetra.tradeName} (${tetra.scientific})`,
+    aspect: tetra.aspectRatio,
+  })),
+  ...BETTA_CATALOG.map((betta) => ({
+    src: getCloudinaryUrl(betta.publicId, { watermark: true }),
+    category: "Betta",
+    title: betta.name,
+    desc: `${betta.tradeName} (${betta.scientific})`,
+    aspect: betta.aspectRatio,
   })),
 ];
 
