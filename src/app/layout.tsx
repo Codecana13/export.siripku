@@ -89,26 +89,35 @@ const jsonLd = [
     "@type": "Organization",
     "@id": `${siteUrl}/#organization`,
     name: "Siripku Export",
+    alternateName: "Siripku Indonesia",
     url: siteUrl,
     logo: {
       "@type": "ImageObject",
       url: absoluteUrl("/logo.png"),
     },
+    image: absoluteUrl("/images/hero-fish.png"),
     description:
       "Freshwater shrimp from the Neo Caridina and Caridina promotional list, alongside Corydoras and Guppies from Indonesia.",
+    email: "export.siripku@gmail.com",
+    telephone: "+62-896-5245-6206",
     address: {
       "@type": "PostalAddress",
       addressCountry: "ID",
-      addressRegion: "Indonesia",
+      addressRegion: "West Java",
     },
     contactPoint: {
       "@type": "ContactPoint",
+      telephone: "+62-896-5245-6206",
+      email: "export.siripku@gmail.com",
       contactType: "sales",
+      areaServed: "Worldwide",
       availableLanguage: ["English", "Indonesian"],
     },
     sameAs: [
       "https://instagram.com/siripkuexport",
       "https://facebook.com/siripkuexport",
+      "https://youtube.com/@siripkuexport",
+      "https://tiktok.com/@siripkuexport",
     ],
   },
   {
@@ -117,6 +126,7 @@ const jsonLd = [
     "@id": `${siteUrl}/#website`,
     name: "Siripku Export",
     url: siteUrl,
+    inLanguage: "en",
     publisher: {
       "@id": `${siteUrl}/#organization`,
     },
