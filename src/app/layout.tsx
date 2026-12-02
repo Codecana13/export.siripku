@@ -58,9 +58,10 @@ export const metadata: Metadata = {
       "Freshwater shrimp from our Neo Caridina and Caridina promotional list, plus Corydoras and Guppies from Indonesia. Request availability and wholesale pricing.",
     images: [
       {
-        url: "/images/hero-fish.png",
+        url: "/images/og-cover.jpg",
         width: 1200,
         height: 630,
+        type: "image/jpeg",
         alt: "Siripku Export - Premium Ornamental Fish from Indonesia",
       },
     ],
@@ -70,7 +71,7 @@ export const metadata: Metadata = {
     title: "Siripku Export — Shrimp, Corydoras & Guppies",
     description:
       "Explore our listed Neo Caridina and Caridina shrimp varieties, alongside Corydoras and Guppies. Contact us for current availability.",
-    images: ["/images/hero-fish.png"],
+    images: ["/images/og-cover.jpg"],
   },
   alternates: {
     canonical: siteUrl,
@@ -95,7 +96,7 @@ const jsonLd = [
       "@type": "ImageObject",
       url: absoluteUrl("/logo.png"),
     },
-    image: absoluteUrl("/images/hero-fish.png"),
+    image: absoluteUrl("/images/og-cover.jpg"),
     description:
       "Freshwater shrimp from the Neo Caridina and Caridina promotional list, alongside Corydoras and Guppies from Indonesia.",
     email: "export.siripku@gmail.com",

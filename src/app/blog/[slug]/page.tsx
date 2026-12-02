@@ -109,7 +109,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     '@type': 'Article',
     headline: article.title || 'Article',
     description: article.meta_description || '',
-    image: article.og_image || absoluteUrl('/images/hero-fish.png'),
+    image: article.og_image || absoluteUrl('/images/og-cover.jpg'),
     author: { '@type': 'Organization', name: 'Siripku Export', url: siteUrl },
     publisher: {
       '@type': 'Organization',

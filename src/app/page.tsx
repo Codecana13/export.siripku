@@ -31,7 +31,7 @@ export default function Home() {
         breadcrumb: { "@id": `${siteUrl}/#breadcrumb` },
         primaryImageOfPage: {
           "@type": "ImageObject",
-          url: absoluteUrl("/images/hero-fish.png"),
+          url: absoluteUrl("/images/og-cover.jpg"),
         },
         inLanguage: "en",
       },
@@ -52,7 +52,7 @@ export default function Home() {
         "@id": `${siteUrl}/#localbusiness`,
         name: "Siripku Export",
         url: siteUrl,
-        image: absoluteUrl("/images/hero-fish.png"),
+        image: absoluteUrl("/images/og-cover.jpg"),
         logo: absoluteUrl("/logo.png"),
         telephone: "+62-896-5245-6206",
         email: "export.siripku@gmail.com",
