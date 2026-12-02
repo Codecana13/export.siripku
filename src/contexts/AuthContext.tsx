@@ -74,14 +74,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async (_event: AuthChangeEvent, session: Session | null) => {
         setUser(session?.user ?? null);
         if (session?.user) {
-          const { data: isCmsUser } = await supabase.rpc('is_cms_user');
-          setProfile(isCmsUser ? {
+          setProfile({
             id: session.user.id,
             email: session.user.email || '',
             full_name: session.user.user_metadata?.full_name || 'Admin',
             avatar_url: null,
             role: 'super_admin',
-          } : null);
+          });
         } else {
           setProfile(null);
         }
@@ -93,11 +92,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     const supabase = createClient();
-    if (!supabase) return;
-
-    await supabase.auth.signOut();
     setUser(null);
     setProfile(null);
+    setLoading(false);
+
+    try {
+      await supabase?.auth.signOut();
+    } finally {
+      window.location.replace('/admin/login');
+    }
   };
 
   const permissions = profile ? getPermissions(profile.role) : null;
