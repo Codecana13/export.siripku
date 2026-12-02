@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
-import { Calendar, User, Tag, Clock, MessageCircle, ChevronRight } from 'lucide-react';
+import ShareButtons from '@/components/blog/ShareButtons';
+import { Calendar, User, Tag, Clock, MessageCircle } from 'lucide-react';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { absoluteUrl, getSiteUrl, normalizeSiteDomain } from '@/lib/site';
 
@@ -133,9 +134,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     ],
   };
 
-  const normalizedCustomSchema = article.schema_markup
-    ? normalizeSiteDomain(article.schema_markup.trim())
-    : '';
+  const rawSchema =
+    typeof article.schema_markup === 'string'
+      ? article.schema_markup.trim()
+      : article.schema_markup
+        ? JSON.stringify(article.schema_markup)
+        : '';
+  const normalizedCustomSchema = rawSchema ? normalizeSiteDomain(rawSchema) : '';
 
   const formatDate = (dateStr: string) => {
     try {
@@ -152,7 +157,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   const htmlContent = article.content_html || article.content_text || '<p>No content available.</p>';
 
-  const SidebarArticleCard = ({ item }: { item: any }) => (
+  const SidebarArticleCard = ({
+    item,
+  }: {
+    item: { title: string; slug: string; created_at: string | null; og_image: string | null };
+  }) => (
     <Link href={`/blog/${item.slug}`} className="block group mb-6 last:mb-0">
       {item.og_image && (
         <div className="w-full h-32 rounded-lg overflow-hidden mb-3">
@@ -162,7 +171,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <h4 className="text-sm font-semibold text-slate-200 group-hover:text-cyan-400 transition-colors line-clamp-2 mb-2">{item.title}</h4>
       <div className="flex items-center text-[11px] text-slate-500">
         <Calendar className="w-3 h-3 mr-1" />
-        {formatDate(item.created_at)}
+        {formatDate(item.created_at || '')}
       </div>
     </Link>
   );
@@ -224,6 +233,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 <span className="flex items-center gap-1"><Calendar className="w-4 h-4" />{formatDate(article.created_at)}</span>
                 <span className="flex items-center gap-1"><Clock className="w-4 h-4" />5 min read</span>
               </div>
+              <div className="mt-5">
+                <ShareButtons url={canonicalUrl} title={article.title || 'Article'} compact />
+              </div>
             </header>
 
             {/* Featured Image */}
@@ -241,8 +253,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             <div className="article-content prose prose-invert prose-cyan max-w-none prose-lg prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4 prose-h3:text-xl prose-p:text-slate-300 prose-p:leading-relaxed prose-li:text-slate-300 prose-blockquote:border-cyan-500 prose-blockquote:text-slate-300 prose-a:text-cyan-400"
               dangerouslySetInnerHTML={{ __html: htmlContent }} />
 
+            {/* Share */}
+            <div className="mt-12">
+              <ShareButtons url={canonicalUrl} title={article.title || 'Article'} />
+            </div>
+
             {/* CTA */}
-            <div className="mt-16 glass-card rounded-2xl p-8 text-center">
+            <div className="mt-8 glass-card rounded-2xl p-8 text-center">
               <h3 className="text-2xl font-bold mb-3">Ready to Import Premium Fish?</h3>
               <p className="text-slate-400 mb-6 max-w-lg mx-auto">
                 Contact Siripku Export today for wholesale pricing and availability of premium ornamental fish.
