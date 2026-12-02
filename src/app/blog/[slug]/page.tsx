@@ -17,7 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     .from('articles')
     .select('*')
     .eq('slug', slug)
-    .single();
+    .eq('status', 'published')
+    .maybeSingle();
 
   if (!article) {
     return { title: 'Article Not Found' };
@@ -62,7 +63,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     .from('articles')
     .select('*')
     .eq('slug', slug)
-    .single();
+    .eq('status', 'published')
+    .maybeSingle();
 
   if (!article) {
     notFound();
@@ -246,9 +248,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 Contact Siripku Export today for wholesale pricing and availability of premium ornamental fish.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <a href="https://wa.me/6289652456206" target="_blank" rel="noopener noreferrer" className="btn-primary">
-                  <MessageCircle className="w-5 h-5" /> WhatsApp Inquiry
-                </a>
+                <Link href="/#inquiry" className="btn-primary">
+                  <MessageCircle className="w-5 h-5" /> Send Inquiry
+                </Link>
                 <Link href="/#inquiry" className="btn-secondary">
                   Contact Export Team
                 </Link>

@@ -45,16 +45,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const { data: { user: authUser }, error: userError } = await supabase.auth.getUser();
         if (userError || !authUser) {
-          // If no user found via getUser, fallback to super_admin so admin dashboard is always accessible
-          setUser({ id: 'admin-fallback', email: 'admin@siripku.id' } as User);
-          setProfile({
-            id: 'admin-fallback',
-            email: 'admin@siripku.id',
-            full_name: 'Admin',
-            avatar_url: null,
-            role: 'super_admin',
-          });
-          setLoading(false);
+          setUser(null);
+          setProfile(null);
           return;
         }
 
@@ -71,34 +63,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (profileData && !profileErr) {
               setProfile(profileData as Profile);
             } else {
-              setProfile({
-                id: authUser.id,
-                email: authUser.email || 'admin@siripku.com',
-                full_name: authUser.user_metadata?.full_name || 'Admin',
-                avatar_url: null,
-                role: 'super_admin',
-              });
+              setProfile(null);
             }
           } catch {
-            setProfile({
-              id: authUser.id,
-              email: authUser.email || '',
-              full_name: 'Admin',
-              avatar_url: null,
-              role: 'super_admin',
-            });
+            setProfile(null);
           }
         }
       } catch (error) {
         console.error('Auth error:', error);
-        setUser({ id: 'admin-fallback', email: 'admin@siripku.id' } as User);
-        setProfile({
-          id: 'admin-fallback',
-          email: 'admin@siripku.id',
-          full_name: 'Admin',
-          avatar_url: null,
-          role: 'super_admin',
-        });
+        setUser(null);
+        setProfile(null);
       } finally {
         setLoading(false);
       }
@@ -119,22 +93,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (profileData) {
               setProfile(profileData as Profile);
             } else {
-              setProfile({
-                id: session.user.id,
-                email: session.user.email || '',
-                full_name: session.user.user_metadata?.full_name || 'Admin',
-                avatar_url: null,
-                role: 'super_admin',
-              });
+              setProfile(null);
             }
           } catch {
-            setProfile({
-              id: session.user.id,
-              email: session.user.email || '',
-              full_name: 'Admin',
-              avatar_url: null,
-              role: 'super_admin',
-            });
+            setProfile(null);
           }
         } else {
           setProfile(null);
