@@ -76,6 +76,14 @@ export const metadata: Metadata = {
   alternates: {
     canonical: siteUrl,
   },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/logo.png", type: "image/png", sizes: "707x707" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/logo.png",
+  },
   verification: {
     google: [
       "Hf-hqnHsGNTfTs-KmBGQfCMuHiFoKfZcLbU3DRdWWAw",
@@ -95,6 +103,8 @@ const jsonLd = [
     logo: {
       "@type": "ImageObject",
       url: absoluteUrl("/logo.png"),
+      width: 707,
+      height: 707,
     },
     image: absoluteUrl("/images/og-cover.jpg"),
     description:
