@@ -124,17 +124,46 @@ set search_path = public
 as $$
 declare
   settings public.article_publishing_settings%rowtype;
+  max_scheduled timestamptz;
+  last_slot_count integer := 0;
+  open_in_last_slot integer := 0;
+  next_slot_start timestamptz;
   scheduled_count integer;
 begin
   select * into settings from public.article_publishing_settings where id = true;
 
-  with plan as (
-    select article_id, scheduled_at
-    from public.plan_siripku_draft_schedule(
-      settings.next_publish_at,
-      settings.batch_size,
-      settings.interval_between_batches
-    )
+  select max(scheduled_date) into max_scheduled
+  from public.articles
+  where status = 'scheduled';
+
+  if max_scheduled is not null and max_scheduled >= now() then
+    select count(*) into last_slot_count
+    from public.articles
+    where status = 'scheduled'
+      and scheduled_date = max_scheduled;
+
+    open_in_last_slot := greatest(settings.batch_size - last_slot_count, 0);
+    next_slot_start := max_scheduled + settings.interval_between_batches;
+  else
+    open_in_last_slot := 0;
+    next_slot_start := greatest(coalesce(settings.next_publish_at, now()), now());
+  end if;
+
+  with drafts as (
+    select
+      id,
+      row_number() over (order by created_at asc, id asc) as rn
+    from public.articles
+    where status = 'draft'
+  ),
+  plan as (
+    select
+      id as article_id,
+      case
+        when rn <= open_in_last_slot then max_scheduled
+        else next_slot_start + (((rn - open_in_last_slot - 1) / settings.batch_size)::integer * settings.interval_between_batches)
+      end as scheduled_at
+    from drafts
   )
   update public.articles article
   set status = 'scheduled', scheduled_date = plan.scheduled_at
@@ -181,7 +210,7 @@ end $$;
 select cron.schedule(
   'siripku-publish-due-articles',
   '*/5 * * * *',
-  $$select public.publish_due_siripku_articles();$$
+  $$select public.schedule_siripku_drafts(); select public.publish_due_siripku_articles();$$
 );
 
 commit;
