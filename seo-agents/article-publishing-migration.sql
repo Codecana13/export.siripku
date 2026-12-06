@@ -158,7 +158,7 @@ begin
   set status = 'published'
   where article.status = 'scheduled'
     and article.scheduled_date <= now()
-  returning article.id, article.slug, article.published_at;
+  returning article.id, article.slug::text, article.published_at;
 end;
 $$;
 
