@@ -9,6 +9,7 @@ function formatDate(date: string | null) {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(date));
 }
 
@@ -33,6 +34,8 @@ export default function BlogCard({
     variant === 'featured' ? 1200 : 800
   );
 
+  const displayDate = article.published_at || article.created_at;
+
   if (variant === 'featured') {
     return (
       <article>
@@ -42,6 +45,8 @@ export default function BlogCard({
               <img
                 src={imageUrl}
                 alt={article.title}
+                width={1200}
+                height={675}
                 loading={priority ? 'eager' : 'lazy'}
                 decoding="async"
                 className="blog-image"
@@ -66,7 +71,7 @@ export default function BlogCard({
             <div className="mt-8 flex items-center justify-between gap-4 text-sm text-slate-400">
               <span className="inline-flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-cyan-400" />
-                {formatDate(article.created_at)}
+                {formatDate(displayDate)}
               </span>
               <span className="inline-flex items-center gap-2 font-medium text-cyan-300 transition-transform duration-300 group-hover:translate-x-1">
                 Read guide <ArrowUpRight className="h-4 w-4" />
@@ -86,6 +91,8 @@ export default function BlogCard({
             <img
               src={imageUrl}
               alt={article.title}
+              width={800}
+              height={450}
               loading={priority ? 'eager' : 'lazy'}
               decoding="async"
               className="blog-image"
@@ -100,7 +107,7 @@ export default function BlogCard({
               {article.category || 'Export guide'}
             </span>
             <span className="shrink-0 text-slate-500">
-              {formatDate(article.created_at)}
+              {formatDate(displayDate)}
             </span>
           </div>
           <h3 className="mt-3 text-xl font-semibold leading-snug tracking-[-0.025em] text-slate-100 transition-colors group-hover:text-cyan-200">

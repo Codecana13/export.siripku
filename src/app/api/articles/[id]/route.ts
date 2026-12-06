@@ -60,7 +60,6 @@ export async function PUT(
         status: body.status,
         is_featured: body.isFeatured,
         scheduled_date: body.scheduledDate || null,
-        updated_at: new Date().toISOString(),
       })
       .eq('id', id)
       .select()

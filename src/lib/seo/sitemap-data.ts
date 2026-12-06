@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next';
 import { isSupabaseConfigured } from '@/lib/supabase/env';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { absoluteUrl } from '@/lib/site';
+import { getAllAuthorProfiles } from '@/lib/blog/authors';
+import { buildArticleDates } from '@/lib/blog/presentation';
 import {
   BLOG_CATEGORY_SLUGS,
   SPECIES_SLUGS,
@@ -36,6 +38,10 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     staticEntry(`/category/${slug}`, { changeFrequency: 'weekly', priority: 0.6 })
   );
 
+  const authorPages: MetadataRoute.Sitemap = getAllAuthorProfiles().map((author) =>
+    staticEntry(`/authors/${author.slug}`, { changeFrequency: 'monthly', priority: 0.4 })
+  );
+
   let articlePages: MetadataRoute.Sitemap = [];
 
   if (isSupabaseConfigured()) {
@@ -43,22 +49,32 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
       const supabase = await createServerSupabaseClient();
       const { data: articles } = await supabase
         .from('articles')
-        .select('slug, updated_at, created_at')
+        .select('slug, published_at, updated_at, created_at')
         .eq('status', 'published')
-        .order('updated_at', { ascending: false });
+        .order('published_at', { ascending: false, nullsFirst: false })
+        .order('created_at', { ascending: false });
 
       articlePages = (articles ?? [])
         .filter((article) => article.slug)
-        .map((article) => ({
-          url: absoluteUrl(`/blog/${article.slug}`),
-          lastModified: new Date(article.updated_at || article.created_at || Date.now()),
-          changeFrequency: 'weekly' as const,
-          priority: 0.7,
-        }));
+        .map((article) => {
+          const dates = buildArticleDates({
+            created_at: article.created_at ?? null,
+            published_at: article.published_at ?? null,
+            updated_at: article.updated_at ?? null,
+          });
+          const lastmodSource = dates.modifiedAt || dates.publishedAt;
+
+          return {
+            url: absoluteUrl(`/blog/${article.slug}`),
+            lastModified: lastmodSource ? new Date(lastmodSource) : new Date(),
+            changeFrequency: 'weekly' as const,
+            priority: 0.7,
+          };
+        });
     } catch (error) {
       console.error('Failed to load published articles for sitemap:', error);
     }
   }
 
-  return [...staticPages, ...speciesPages, ...categoryPages, ...articlePages];
+  return [...staticPages, ...speciesPages, ...categoryPages, ...authorPages, ...articlePages];
 }

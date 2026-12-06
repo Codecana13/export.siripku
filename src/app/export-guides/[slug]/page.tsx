@@ -28,10 +28,19 @@ const mockGuide = {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
+  const title = `${mockGuide.title} | Siripku Export`;
+  const description = `Expert export guide: ${mockGuide.title}. Step-by-step instructions for international fish importers from Siripku Export Indonesia.`;
+  const url = absoluteUrl(`/export-guides/${slug}`);
   return {
-    title: `${mockGuide.title} | Siripku Export`,
-    description: `Expert export guide: ${mockGuide.title}. Step-by-step instructions for international fish importers from Siripku Export Indonesia.`,
-    alternates: { canonical: absoluteUrl(`/export-guides/${slug}`) },
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: 'article',
+    },
   };
 }
 

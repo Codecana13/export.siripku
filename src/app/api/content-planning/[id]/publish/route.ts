@@ -64,8 +64,6 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       language: 'en',
       status: 'published',
       is_featured: false,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
     }).select('*').single();
     if (articleError || !article) throw articleError || new Error('Published article was not saved');
 

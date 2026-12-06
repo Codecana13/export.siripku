@@ -7,6 +7,12 @@ export const metadata: Metadata = {
   title: 'CITES Compliance | Siripku Export',
   description: 'Information regarding our strict compliance with CITES regulations for protected ornamental fish species.',
   alternates: { canonical: absoluteUrl('/cites-compliance') },
+  openGraph: {
+    title: 'CITES Compliance | Siripku Export',
+    description: 'Information regarding our strict compliance with CITES regulations for protected ornamental fish species.',
+    url: absoluteUrl('/cites-compliance'),
+    type: 'website',
+  },
 };
 
 export default function CITESCompliancePage() {

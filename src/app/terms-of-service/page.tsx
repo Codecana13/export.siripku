@@ -7,6 +7,12 @@ export const metadata: Metadata = {
   title: 'Terms of Service | Siripku Export',
   description: 'Terms of Service for Siripku Export - Trading terms, DOA policies, and agreements.',
   alternates: { canonical: absoluteUrl('/terms-of-service') },
+  openGraph: {
+    title: 'Terms of Service | Siripku Export',
+    description: 'Terms of Service for Siripku Export - Trading terms, DOA policies, and agreements.',
+    url: absoluteUrl('/terms-of-service'),
+    type: 'website',
+  },
 };
 
 export default function TermsOfServicePage() {

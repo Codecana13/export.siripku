@@ -19,6 +19,7 @@ function formatDate(date: string | null) {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    timeZone: 'UTC',
   }) : '';
 }
 
@@ -29,10 +30,20 @@ function excerpt(article: { meta_description: string | null; content_text: strin
 export async function generateMetadata({ params }: { params: Promise<{ category: string }> }): Promise<Metadata> {
   const { category } = await params;
   const cat = categoryData[category];
+  const title = cat ? `${cat.name} — Siripku Export Blog` : 'Category';
+  const description = cat?.description || 'Browse articles by category.';
+  const url = absoluteUrl(`/category/${category}`);
+
   return {
-    title: cat ? `${cat.name} — Siripku Export Blog` : 'Category',
-    description: cat?.description || 'Browse articles by category.',
-    alternates: { canonical: absoluteUrl(`/category/${category}`) },
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: 'website',
+    },
   };
 }
 
@@ -42,9 +53,10 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
   const supabase = await createServerSupabaseClient();
   const { data: articles } = await supabase
     .from('articles')
-    .select('slug, title, meta_description, content_text, created_at')
+    .select('slug, title, meta_description, content_text, published_at, created_at')
     .eq('status', 'published')
     .eq('category', category)
+    .order('published_at', { ascending: false, nullsFirst: false })
     .order('created_at', { ascending: false });
 
   return (
@@ -67,7 +79,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
                     <h3 className="text-lg font-semibold mb-2 group-hover:text-cyan-400 transition-colors">{article.title}</h3>
                     <p className="text-sm text-slate-400 mb-4 flex-1">{excerpt(article)}</p>
                     <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{formatDate(article.created_at)}</span>
+                      <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{formatDate(article.published_at || article.created_at)}</span>
                       <span className="text-cyan-400 flex items-center gap-1">Read <ArrowRight className="w-3 h-3" /></span>
                     </div>
                   </article>

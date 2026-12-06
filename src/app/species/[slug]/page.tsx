@@ -23,7 +23,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const fish = fishData[slug];
   if (!fish) return { title: 'Species Not Found' };
-  return { title: fish.title, description: fish.metaDesc, alternates: { canonical: absoluteUrl(`/species/${slug}`) } };
+  const url = absoluteUrl(`/species/${slug}`);
+  return {
+    title: fish.title,
+    description: fish.metaDesc,
+    alternates: { canonical: url },
+    openGraph: {
+      title: fish.title,
+      description: fish.metaDesc,
+      url,
+      type: 'website',
+    },
+  };
 }
 
 export default async function SpeciesPage({ params }: { params: Promise<{ slug: string }> }) {

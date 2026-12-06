@@ -7,6 +7,12 @@ export const metadata: Metadata = {
   title: 'Export Regulations | Siripku Export',
   description: 'Understand the export regulations, documentation, and CITES compliance for importing ornamental fish from Indonesia.',
   alternates: { canonical: absoluteUrl('/export-regulations') },
+  openGraph: {
+    title: 'Export Regulations | Siripku Export',
+    description: 'Understand the export regulations, documentation, and CITES compliance for importing ornamental fish from Indonesia.',
+    url: absoluteUrl('/export-regulations'),
+    type: 'website',
+  },
 };
 
 export default function ExportRegulationsPage() {

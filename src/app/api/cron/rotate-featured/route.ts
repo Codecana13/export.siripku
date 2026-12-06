@@ -29,8 +29,9 @@ async function rotateFeaturedArticle() {
 
   const { data: published, error: fetchError } = await supabase
     .from('articles')
-    .select('id, title, slug, is_featured, created_at')
+    .select('id, title, slug, is_featured, published_at, created_at')
     .eq('status', 'published')
+    .order('published_at', { ascending: true, nullsFirst: false })
     .order('created_at', { ascending: true })
     .order('id', { ascending: true });
 
@@ -56,11 +57,9 @@ async function rotateFeaturedArticle() {
     };
   }
 
-  const now = new Date().toISOString();
-
   const { error: clearError } = await supabase
     .from('articles')
-    .update({ is_featured: false, updated_at: now })
+    .update({ is_featured: false })
     .eq('is_featured', true)
     .neq('id', next.id);
 
@@ -70,7 +69,7 @@ async function rotateFeaturedArticle() {
 
   const { error: setError } = await supabase
     .from('articles')
-    .update({ is_featured: true, updated_at: now })
+    .update({ is_featured: true })
     .eq('id', next.id);
 
   if (setError) {

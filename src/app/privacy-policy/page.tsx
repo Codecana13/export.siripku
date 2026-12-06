@@ -7,6 +7,12 @@ export const metadata: Metadata = {
   title: 'Privacy Policy | Siripku Export',
   description: 'Privacy Policy for Siripku Export - Learn how we collect, use, and protect your data.',
   alternates: { canonical: absoluteUrl('/privacy-policy') },
+  openGraph: {
+    title: 'Privacy Policy | Siripku Export',
+    description: 'Privacy Policy for Siripku Export - Learn how we collect, use, and protect your data.',
+    url: absoluteUrl('/privacy-policy'),
+    type: 'website',
+  },
 };
 
 export default function PrivacyPolicyPage() {

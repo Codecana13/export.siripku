@@ -16,20 +16,20 @@ begin
   select id into current_featured_id
   from public.articles
   where status = 'published' and is_featured = true
-  order by updated_at desc, created_at asc
+  order by coalesce(published_at, created_at) asc, id asc
   limit 1;
 
   if current_featured_id is null then
     select id into next_featured_id
     from public.articles
     where status = 'published'
-    order by created_at asc, id asc
+    order by coalesce(published_at, created_at) asc, id asc
     limit 1;
   else
     with ordered as (
       select
         id,
-        row_number() over (order by created_at asc, id asc) as rn
+        row_number() over (order by coalesce(published_at, created_at) asc, id asc) as rn
       from public.articles
       where status = 'published'
     ),
@@ -46,7 +46,7 @@ begin
       select id into next_featured_id
       from public.articles
       where status = 'published'
-      order by created_at asc, id asc
+      order by coalesce(published_at, created_at) asc, id asc
       limit 1;
     end if;
   end if;
@@ -56,8 +56,7 @@ begin
   end if;
 
   update public.articles
-  set is_featured = (id = next_featured_id),
-      updated_at = case when id = next_featured_id or is_featured = true then timezone('utc', now()) else updated_at end
+  set is_featured = (id = next_featured_id)
   where is_featured = true or id = next_featured_id;
 
   return next_featured_id;

@@ -9,6 +9,7 @@ export interface BlogListItem {
   meta_description: string | null;
   category: string | null;
   og_image: string | null;
+  published_at: string | null;
   created_at: string | null;
   is_featured: boolean | null;
 }
@@ -26,7 +27,7 @@ export interface BlogCatalogResult {
 export const BLOG_PAGE_SIZE = 12;
 
 const BLOG_CARD_COLUMNS =
-  'id, title, slug, meta_description, category, og_image, created_at, is_featured';
+  'id, title, slug, meta_description, category, og_image, published_at, created_at, is_featured';
 
 function createPublicBlogClient() {
   const config = getSupabaseConfig();
@@ -78,6 +79,7 @@ async function fetchBlogCatalogUncached(params: {
           .select(BLOG_CARD_COLUMNS)
           .eq('status', 'published')
           .order('is_featured', { ascending: false, nullsFirst: false })
+          .order('published_at', { ascending: false, nullsFirst: false })
           .order('created_at', { ascending: false })
           .limit(1)
       : Promise.resolve({ data: null, error: null }),
@@ -101,6 +103,7 @@ async function fetchBlogCatalogUncached(params: {
       .from('articles')
       .select(BLOG_CARD_COLUMNS, selectOpts || { count: 'exact' })
       .eq('status', 'published')
+      .order('published_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false });
 
     if (!isFiltered && featured) {
@@ -182,7 +185,7 @@ const getCachedBlogCatalog = unstable_cache(
     fetchBlogCatalogUncached({ page, query, category, limit }),
   ['blog-catalog-v1'],
   {
-    revalidate: 300,
+    revalidate: 60,
     tags: ['blog-articles'],
   }
 );

@@ -3,7 +3,7 @@ import { revalidateAfterArticleChange } from '@/lib/seo/revalidate';
 import { NextResponse } from 'next/server';
 
 const LIST_COLUMNS =
-  'id, title, slug, status, category, language, is_featured, created_at, scheduled_date';
+  'id, title, slug, status, category, language, is_featured, created_at, published_at, scheduled_date';
 
 export async function GET(request: Request) {
   try {
@@ -127,8 +127,6 @@ export async function POST(request: Request) {
         status: body.status || 'draft',
         is_featured: body.isFeatured || false,
         scheduled_date: body.scheduledDate || null,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
       })
       .select()
       .single();
