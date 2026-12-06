@@ -19,16 +19,17 @@ export const DEFAULT_AUTHOR_SLUG = 'siripku-editorial-team';
 export const AUTHOR_PROFILES: Record<string, AuthorProfile> = {
   'siripku-editorial-team': {
     slug: 'siripku-editorial-team',
-    name: '[ISI MANUAL: Nama Penulis]',
-    role: '[ISI MANUAL: Jabatan Penulis]',
-    experience: '[ISI MANUAL: Pengalaman di bisnis ekspor ikan hias]',
-    bio: '[ISI MANUAL: Profil singkat penulis dan spesialisasi ekspor ikan hias/udang air tawar]',
+    name: 'Dhani Est.',
+    role: 'Editorial Author',
+    experience:
+      'More than 10+ years of experience — author and hobbyist who started in the ornamental fish business and market since 2012.',
+    bio: 'Author and aquarium hobbyist active in the ornamental fish business and market since 2012, writing export and care guides for Siripku Export.',
     photoUrl: null,
-    photoAlt: '[ISI MANUAL: Alt text foto asli penulis]',
+    photoAlt: 'Dhani Est. — Editorial Author at Siripku Export',
     socialLinks: [
       { label: 'LinkedIn', url: '[ISI MANUAL: URL LinkedIn penulis]' },
-      { label: 'Instagram', url: 'https://instagram.com/siripkuexport' },
-      { label: 'YouTube', url: 'https://youtube.com/@siripkuexport' },
+      { label: 'Instagram', url: 'https://instagram.com/siripku_official' },
+      { label: 'YouTube', url: 'https://youtube.com/@siripku_id' },
     ],
   },
 };
