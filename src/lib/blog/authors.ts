@@ -24,7 +24,7 @@ export const AUTHOR_PROFILES: Record<string, AuthorProfile> = {
     experience:
       'More than 10+ years of experience — author and hobbyist who started in the ornamental fish business and market since 2012.',
     bio: 'Author and aquarium hobbyist active in the ornamental fish business and market since 2012, writing export and care guides for Siripku Export.',
-    photoUrl: null,
+    photoUrl: '/images/author-dhani.png',
     photoAlt: 'Dhani Est. — Editorial Author at Siripku Export',
     socialLinks: [
       { label: 'LinkedIn', url: '[ISI MANUAL: URL LinkedIn penulis]' },
