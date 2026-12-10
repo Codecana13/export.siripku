@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { absoluteUrl, getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -145,6 +146,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-[#0b1120] text-[#e2e8f0]">
         {children}
+        <Analytics />
       </body>
     </html>
   );
