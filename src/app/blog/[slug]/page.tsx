@@ -96,19 +96,52 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     .order('created_at', { ascending: false })
     .limit(4);
 
-  // Fetch related articles (right sidebar)
-  let { data: relatedArticles } = await supabase
-    .from('articles')
-    .select('title, slug, published_at, created_at, og_image')
-    .eq('status', 'published')
-    .eq('category', article.category || '')
-    .neq('id', article.id)
-    .order('published_at', { ascending: false, nullsFirst: false })
-    .order('created_at', { ascending: false })
-    .limit(4);
+  // Fetch related articles (right sidebar): prefer overlapping tags, then backfill by category
+  const articleTags = Array.isArray(article.tags) ? article.tags.filter(Boolean) : [];
+  let relatedArticles: {
+    title: string;
+    slug: string;
+    published_at: string | null;
+    created_at: string | null;
+    og_image: string | null;
+  }[] = [];
 
-  // If no related articles in same category, just fetch popular/other articles
-  if (!relatedArticles || relatedArticles.length === 0) {
+  if (articleTags.length > 0) {
+    const { data: tagMatched } = await supabase
+      .from('articles')
+      .select('title, slug, published_at, created_at, og_image')
+      .eq('status', 'published')
+      .overlaps('tags', articleTags)
+      .neq('id', article.id)
+      .order('published_at', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
+      .limit(4);
+    if (tagMatched) {
+      relatedArticles = tagMatched;
+    }
+  }
+
+  if (relatedArticles.length < 4) {
+    const seenSlugs = new Set(relatedArticles.map((item) => item.slug));
+    const { data: categoryMatched } = await supabase
+      .from('articles')
+      .select('title, slug, published_at, created_at, og_image')
+      .eq('status', 'published')
+      .eq('category', article.category || '')
+      .neq('id', article.id)
+      .order('published_at', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
+      .limit(8);
+    for (const item of categoryMatched || []) {
+      if (!seenSlugs.has(item.slug) && relatedArticles.length < 4) {
+        seenSlugs.add(item.slug);
+        relatedArticles.push(item);
+      }
+    }
+  }
+
+  // If still empty, fetch latest other published articles
+  if (relatedArticles.length === 0) {
     const { data: otherArticles } = await supabase
       .from('articles')
       .select('title, slug, published_at, created_at, og_image')
@@ -117,7 +150,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       .order('published_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false })
       .limit(4);
-    relatedArticles = otherArticles;
+    relatedArticles = otherArticles || [];
   }
 
   const canonicalUrl = article.canonical_url
