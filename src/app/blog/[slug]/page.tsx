@@ -38,6 +38,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     ? normalizeSiteDomain(article.canonical_url)
     : absoluteUrl(`/blog/${slug}`);
   const title = article.seo_title || article.title || 'Article';
+  // A seo_title that already carries a brand ("… | Siripku") must not get the layout's
+  // " | Siripku Export" template appended a second time.
+  const metaTitle = title.includes('|') ? { absolute: title } : title;
   const description = article.meta_description || '';
   const dates = buildArticleDates({
     created_at: article.created_at ?? null,
@@ -47,11 +50,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const author = getAuthorProfile(article.author_slug);
 
   return {
-    title,
+    title: metaTitle,
     description,
     alternates: { canonical: canonicalUrl },
     openGraph: {
-      title,
+      title: metaTitle,
       description,
       url: canonicalUrl,
       type: 'article',
@@ -62,7 +65,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: metaTitle,
       description,
       ...(article.og_image ? { images: [article.og_image] } : {}),
     },
