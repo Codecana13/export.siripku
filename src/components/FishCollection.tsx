@@ -27,7 +27,7 @@ interface FishCardContentProps {
   handleCategoryClick: (category: string) => void;
 }
 
-function FishCardContent({ fish, handleCategoryClick }: FishCardContentProps) {
+function FishCardContent({ fish, handleCategoryClick, isLinked }: FishCardContentProps & { isLinked?: boolean }) {
   return (
     <div className="h-full flex flex-col">
       <div className="relative aspect-[4/3] overflow-hidden bg-slate-950">
@@ -75,12 +75,21 @@ function FishCardContent({ fish, handleCategoryClick }: FishCardContentProps) {
         </p>
         <div className="flex gap-2">
           {fish.href ? (
-            <Link
-              href={fish.href}
-              className="flex-1 py-2.5 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-sm font-semibold hover:bg-cyan-500/30 transition-colors text-center"
-            >
-              View Species →
-            </Link>
+            isLinked ? (
+              <button
+                type="button"
+                className="flex-1 py-2.5 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-sm font-semibold hover:bg-cyan-500/30 transition-colors text-center"
+              >
+                View Species →
+              </button>
+            ) : (
+              <Link
+                href={fish.href}
+                className="flex-1 py-2.5 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-sm font-semibold hover:bg-cyan-500/30 transition-colors text-center"
+              >
+                View Species →
+              </Link>
+            )
           ) : (
             <button
               type="button"
@@ -223,14 +232,9 @@ export default function FishCollection() {
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: 0.1 + i * 0.08 }}
               className="fish-card group overflow-hidden rounded-2xl cursor-pointer hover:border-cyan-500/50 transition-all duration-300"
+              onClick={fish.href ? () => { window.location.href = fish.href!; } : () => {}}
             >
-              {fish.href ? (
-                <Link href={fish.href} className="block h-full">
-                  <FishCardContent fish={fish} handleCategoryClick={handleCategoryClick} />
-                </Link>
-              ) : (
-                <FishCardContent fish={fish} handleCategoryClick={handleCategoryClick} />
-              )}
+              <FishCardContent fish={fish} handleCategoryClick={handleCategoryClick} isLinked={!!fish.href} />
             </motion.div>
           ))}
         </div>
