@@ -56,7 +56,7 @@ export default function TrustBuilder() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6"
           >
-            Exporting to <span className="gradient-text">30+ Countries</span>
+            Supplying <span className="gradient-text">30+ Countries Worldwide</span>
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -64,8 +64,9 @@ export default function TrustBuilder() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg text-gray-400 max-w-3xl mx-auto"
           >
-            From Southeast Asia to the Americas, our ornamental fish reach aquarium businesses 
-            on every continent. Trusted by importers across the globe.
+            From Southeast Asia to the Americas, our tropical freshwater ornamental fish 
+            and shrimp reach aquarium businesses on every continent. Trusted by international 
+            importers, wholesalers, and distributors across the globe.
           </motion.p>
         </div>
 
@@ -132,19 +133,19 @@ export default function TrustBuilder() {
             <div className="absolute inset-0 bg-[url('/images/hero-fish.png')] bg-cover bg-center opacity-10" />
             <div className="relative z-10">
               <h3 className="text-3xl lg:text-4xl font-bold text-white mb-4">
-                Years of Trusted Export Experience
+                Expertise in Tropical Fish Export
               </h3>
               <p className="text-cyan-100/80 text-lg mb-8 max-w-2xl mx-auto">
-                With a deep understanding of international fish trade regulations and buyer 
-                expectations, Siripku Export has built a reputation for reliability, quality, 
-                and professionalism.
+                With a deep understanding of international fish trade regulations, CITES compliance,
+                and buyer expectations, Siripku Export delivers reliable, professional service to
+                wholesale clients worldwide.
               </p>
               <div className="flex flex-wrap justify-center gap-6 mb-8">
                 {[
                   { value: "99%", label: "Survival Rate" },
                   { value: "24/7", label: "Support" },
-                  { value: "500+", label: "Species" },
-                  { value: "30+", label: "Countries" },
+                  { value: "500+", label: "Species Sourced" },
+                  { value: "30+", label: "Countries Served" },
                 ].map((stat, i) => (
                   <div key={i} className="text-center">
                     <div className="text-3xl font-bold text-white">{stat.value}</div>
@@ -153,7 +154,7 @@ export default function TrustBuilder() {
                 ))}
               </div>
               <a href="#inquiry" className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-white text-ocean-800 font-bold text-lg hover:bg-cyan-50 transition-colors shadow-xl">
-                Start Your First Order
+                Request Wholesale Quotation
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>

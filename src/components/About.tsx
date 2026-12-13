@@ -73,8 +73,8 @@ export default function About() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6"
           >
-            Indonesia&apos;s Trusted{" "}
-            <span className="gradient-text">Ornamental Fish</span> Exporter
+            Indonesia&apos;s Trusted
+            <span className="gradient-text"> Tropical Fish Exporter</span>
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -82,9 +82,10 @@ export default function About() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg text-gray-400 max-w-3xl mx-auto leading-relaxed"
           >
-            Based in the heart of Indonesia — the world&apos;s largest archipelago and one of the 
-            most biodiverse regions on Earth — Siripku Export specializes in sourcing, breeding, 
-            and delivering premium freshwater ornamental fish to international markets.
+            Based in the heart of Indonesia — the world&apos;s largest archipelago and one of the
+            most biodiverse regions on Earth — Siripku Export specializes in sourcing, breeding,
+            and exporting premium tropical freshwater ornamental fish and shrimp to international
+            markets worldwide.
           </motion.p>
         </div>
 

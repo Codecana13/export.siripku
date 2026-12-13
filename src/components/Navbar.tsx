@@ -8,7 +8,7 @@ import Image from "next/image";
 const navLinks = [
   { name: "Home", href: "/#hero" },
   { name: "About", href: "/#about" },
-  { name: "Collection", href: "/#collection" },
+  { name: "Species", href: "/#collection", isDropdown: true },
   { name: "Why Us", href: "/#why-us" },
   { name: "Process", href: "/#process" },
   { name: "Gallery", href: "/#gallery" },
@@ -16,6 +16,16 @@ const navLinks = [
   { name: "FAQ", href: "/#faq" },
   { name: "Blog", href: "/blog" },
   { name: "中文", href: "/zh/blog" },
+];
+
+const speciesLinks = [
+  { name: "Freshwater Shrimp", href: "/species/shrimp-exporter", scientific: "Neocaridina & Caridina" },
+  { name: "Guppy", href: "/species/guppy-exporter", scientific: "Poecilia reticulata" },
+  { name: "Corydoras", href: "/species/corydoras-exporter", scientific: "Corydoras spp." },
+  { name: "Discus", href: "/species/discus-exporter", scientific: "Symphysodon spp." },
+  { name: "Betta", href: "/species/betta-exporter", scientific: "Betta splendens & wild spp." },
+  { name: "Tetra", href: "/species/tetra-exporter", scientific: "Characidae family" },
+  { name: "Pleco", href: "/species/pleco-exporter", scientific: "Loricariidae family" },
 ];
 
 export default function Navbar() {
@@ -56,15 +66,43 @@ export default function Navbar() {
             </Link>
 
             <div className="hidden lg:flex items-center gap-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  className="px-3 py-2 text-sm text-gray-300 hover:text-cyan-400 transition-colors duration-300 rounded-lg hover:bg-white/5"
-                >
-                  {link.name}
-                </Link>
-              ))}
+              {navLinks.map((link, index) => {
+                if (link.isDropdown) {
+                  return (
+                    <div key={link.name} className="relative group">
+                      <button className="px-3 py-2 text-sm text-gray-300 hover:text-cyan-400 transition-colors duration-300 rounded-lg hover:bg-white/5 flex items-center gap-1">
+                        {link.name}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400">
+                          <path d="M6 9l6 6 6-6" />
+                        </svg>
+                      </button>
+                      <div className="absolute top-full left-0 mt-2 w-56 bg-[#0f172a] border border-cyan-500/10 rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 shadow-xl shadow-black/30">
+                        <div className="py-2">
+                          {speciesLinks.map((species) => (
+                            <Link
+                              key={species.name}
+                              href={species.href}
+                              className="block px-4 py-2.5 text-sm text-gray-300 hover:text-cyan-400 hover:bg-white/5 transition-colors"
+                            >
+                              <div className="font-medium">{species.name}</div>
+                              <div className="text-xs text-gray-500 mt-0.5">{species.scientific}</div>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+                return (
+                  <Link
+                    key={link.name}
+                    href={link.href}
+                    className="px-3 py-2 text-sm text-gray-300 hover:text-cyan-400 transition-colors duration-300 rounded-lg hover:bg-white/5"
+                  >
+                    {link.name}
+                  </Link>
+                );
+              })}
               <Link
                 href="/#inquiry"
                 className="ml-4 btn-primary !py-2.5 !px-6 !text-sm !rounded-lg"
@@ -117,13 +155,29 @@ export default function Navbar() {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.05 }}
                   >
-                    <Link
-                      href={link.href}
-                      onClick={() => setIsMobileOpen(false)}
-                      className="block px-4 py-3 text-gray-300 hover:text-cyan-400 hover:bg-white/5 rounded-xl transition-all text-lg"
-                    >
-                      {link.name}
-                    </Link>
+                    {link.isDropdown ? (
+                      <div className="space-y-1 ml-2 border-l border-cyan-500/20 pl-4 mt-2">
+                        {speciesLinks.map((species) => (
+                          <Link
+                            key={species.name}
+                            href={species.href}
+                            onClick={() => setIsMobileOpen(false)}
+                            className="block px-2 py-2 text-sm text-gray-400 hover:text-cyan-400 hover:bg-white/5 rounded-lg transition-all"
+                          >
+                            <div className="font-medium">{species.name}</div>
+                            <div className="text-xs text-gray-500 mt-0.5">{species.scientific}</div>
+                          </Link>
+                        ))}
+                      </div>
+                    ) : (
+                      <Link
+                        href={link.href}
+                        onClick={() => setIsMobileOpen(false)}
+                        className="block px-4 py-3 text-gray-300 hover:text-cyan-400 hover:bg-white/5 rounded-xl transition-all text-lg"
+                      >
+                        {link.name}
+                      </Link>
+                    )}
                   </motion.div>
                 ))}
                 <Link

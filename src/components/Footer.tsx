@@ -4,13 +4,13 @@ import Link from "next/link";
 import Image from "next/image";
 
 const fishLinks = [
-  { name: "Guppy Export", href: "#collection" },
-  { name: "Discus Export", href: "#collection" },
-  { name: "Betta Export", href: "#collection" },
-  { name: "Tetra Export", href: "#collection" },
-  { name: "Corydoras Export", href: "#collection" },
-  { name: "Pleco Export", href: "#collection" },
-  { name: "Exotic Species", href: "#collection" },
+  { name: "Freshwater Shrimp Export", href: "/species/shrimp-exporter" },
+  { name: "Guppy Export", href: "/species/guppy-exporter" },
+  { name: "Corydoras Export", href: "/species/corydoras-exporter" },
+  { name: "Discus Export", href: "/species/discus-exporter" },
+  { name: "Betta Export", href: "/species/betta-exporter" },
+  { name: "Tetra Export", href: "/species/tetra-exporter" },
+  { name: "Pleco Export", href: "/species/pleco-exporter" },
 ];
 
 const companyLinks = [
@@ -49,9 +49,9 @@ export default function Footer() {
               </div>
             </Link>
             <p className="text-gray-400 text-sm leading-relaxed mb-6">
-              Indonesia&apos;s premium freshwater ornamental fish exporter. 
-              Delivering export-grade tropical aquarium fish to importers, 
-              wholesalers, and distributors worldwide.
+              Indonesia&apos;s premium tropical freshwater fish exporter. 
+              Supplying ornamental fish and freshwater shrimp to international 
+              importers, wholesalers, and distributors worldwide.
             </p>
             {/* Contact */}
             <div className="space-y-2 text-sm">

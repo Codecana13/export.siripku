@@ -96,8 +96,8 @@ export default function WhyChooseUs() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6"
           >
-            Why Leading Importers{" "}
-            <span className="gradient-text">Choose Siripku</span>
+            Why Wholesale Buyers
+            <span className="gradient-text"> Choose Siripku</span>
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -105,8 +105,9 @@ export default function WhyChooseUs() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg text-gray-400 max-w-3xl mx-auto"
           >
-            We combine Indonesia&apos;s unparalleled biodiversity with world-class export 
-            operations to deliver an exceptional trading experience.
+            We combine Indonesia&apos;s unparalleled tropical freshwater biodiversity with professional
+            export operations to deliver a reliable sourcing experience for international importers
+            and distributors.
           </motion.p>
         </div>
 
@@ -145,7 +146,7 @@ export default function WhyChooseUs() {
         >
           <p className="text-gray-400 mb-4">Ready to experience the Siripku difference?</p>
           <a href="#inquiry" className="btn-primary">
-            Start Your First Order
+            Request Wholesale Quotation
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M5 12h14M12 5l7 7-7 7" />
             </svg>

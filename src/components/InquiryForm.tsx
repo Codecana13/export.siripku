@@ -4,11 +4,15 @@ import { motion, useInView } from "framer-motion";
 import { useRef, useState } from "react";
 
 const fishOptions = [
-  "Shrimp (Neo Caridina)",
-  "Shrimp (Caridina)",
-  "Corydoras",
+  "Freshwater Shrimp (Neo Caridina)",
+  "Freshwater Shrimp (Caridina)",
   "Guppy",
-  "Mixed order (Shrimp, Corydoras & Guppy)",
+  "Corydoras",
+  "Discus",
+  "Betta",
+  "Tetra",
+  "Pleco",
+  "Mixed order (Shrimp, Fish & Other)",
 ];
 
 export default function InquiryForm() {
@@ -202,23 +206,25 @@ export default function InquiryForm() {
             transition={{ duration: 0.6 }}
           >
             <span className="inline-block text-cyan-400 text-sm font-semibold tracking-[0.2em] uppercase mb-4">
-              Get In Touch
+              Wholesale Inquiry
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6">
-              Ready to <span className="gradient-text">Import?</span>
+              Request <span className="gradient-text">Stocklist &amp; Export Quote</span>
             </h2>
             <p className="text-lg text-gray-400 mb-8 leading-relaxed">
-              Tell us which shrimp varieties, Corydoras, or Guppies you are interested in.
-              Our export team will confirm availability and prepare a wholesale quote.
+              Tell us your target species, quantities, and destination. Our export team will
+              confirm current availability, provide wholesale pricing, and advise on shipping
+              options and documentation for your country.
             </p>
 
             {/* Benefits */}
             <div className="space-y-4 mb-10">
               {[
-                "Choose from the listed Neo Caridina and Caridina shrimp varieties",
-                "Request Corydoras and Guppy availability",
-                "Ask for product-specific quantities and wholesale pricing",
-                "Confirm shipping options and export documentation with our team",
+                "Select from 500+ tropical freshwater ornamental fish and shrimp species",
+                "Request stocklist with current varieties, sizes, and wholesale prices",
+                "Get shipping estimates including IATA packing and air freight costs",
+                "Receive export documentation guidance (CITES, health certificates, customs)",
+                "Dedicated WhatsApp support for real-time communication",
               ].map((benefit, i) => (
                 <div key={i} className="flex items-start gap-3">
                   <div className="w-5 h-5 rounded-full bg-cyan-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -263,9 +269,10 @@ export default function InquiryForm() {
               {isSubmitted ? (
                 <div className="text-center py-12">
                   <div className="text-6xl mb-4">✅</div>
-                  <h3 className="text-2xl font-bold text-white mb-2">Inquiry Sent!</h3>
+                  <h3 className="text-2xl font-bold text-white mb-2">Inquiry Received!</h3>
                   <p className="text-gray-400 mb-6">
-                    Thank you for your interest. Our export team will contact you within 2 hours.
+                    Thank you for your interest. Our export team will contact you within 2 hours
+                    with stocklist availability and a wholesale quotation.
                   </p>
                   <button
                     onClick={() => setIsSubmitted(false)}
@@ -276,8 +283,8 @@ export default function InquiryForm() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
-                  <h3 className="text-xl font-bold text-white mb-2">Product Inquiry Form</h3>
-                  <p className="text-sm text-gray-400 mb-6">Tell us your preferred products and quantities to request a wholesale quote.</p>
+                  <h3 className="text-xl font-bold text-white mb-2">Wholesale Inquiry Form</h3>
+                  <p className="text-sm text-gray-400 mb-6">Provide your target species, quantities, and destination for a tailored export quotation.</p>
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
@@ -377,7 +384,7 @@ export default function InquiryForm() {
                       name="message"
                       rows={4}
                       className="form-input resize-none"
-                      placeholder="List preferred shrimp varieties, Corydoras or Guppies, sizes, and other requirements."
+                      placeholder="List preferred species, varieties, sizes, quantities, and any specific requirements for your order."
                     />
                   </div>
 
@@ -392,11 +399,11 @@ export default function InquiryForm() {
                           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                         </svg>
-                        Sending Inquiry...
+                        Submitting Inquiry...
                       </>
                     ) : (
                       <>
-                        Send Inquiry to Export Team
+                        Request Wholesale Quotation
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <path d="M5 12h14M12 5l7 7-7 7" />
                         </svg>
@@ -405,7 +412,7 @@ export default function InquiryForm() {
                   </button>
 
                   <p className="text-xs text-gray-500 text-center">
-                    By submitting, an inquiry email will be sent to our team and you&apos;ll connect via WhatsApp for faster response.
+                    By submitting, a detailed inquiry will be sent to our export team and you&apos;ll connect via WhatsApp for faster response.
                   </p>
                 </form>
               )}

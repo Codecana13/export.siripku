@@ -15,11 +15,11 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Siripku Export — Freshwater Shrimp, Corydoras & Guppy Supplier from Indonesia",
+    default: "Indonesia Tropical Fish Exporter & Wholesale Supplier | Siripku",
     template: "%s | Siripku Export",
   },
   description:
-    "Explore freshwater shrimp from our Neo Caridina and Caridina promotional list, alongside Corydoras and Guppies from Indonesia. Request current availability and a wholesale quote.",
+    "Siripku is an Indonesia-based tropical freshwater fish exporter supplying ornamental fish and freshwater shrimp to international wholesalers, importers and distributors.",
   authors: [{ name: "Siripku Export" }],
   creator: "Siripku Export",
   publisher: "Siripku Export",
@@ -39,9 +39,9 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: siteUrl,
     siteName: "Siripku Export",
-    title: "Siripku Export — Freshwater Shrimp, Corydoras & Guppy Supplier",
+    title: "Indonesia Tropical Fish Exporter & Wholesale Supplier | Siripku",
     description:
-      "Freshwater shrimp from our Neo Caridina and Caridina promotional list, plus Corydoras and Guppies from Indonesia. Request availability and wholesale pricing.",
+      "Siripku is an Indonesia-based tropical freshwater fish exporter supplying ornamental fish and freshwater shrimp to international wholesalers, importers and distributors.",
     images: [
       {
         url: "/images/og-cover.jpg",
@@ -54,9 +54,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Siripku Export — Shrimp, Corydoras & Guppies",
+    title: "Indonesia Tropical Fish Exporter & Wholesale Supplier | Siripku",
     description:
-      "Explore our listed Neo Caridina and Caridina shrimp varieties, alongside Corydoras and Guppies. Contact us for current availability.",
+      "Siripku is an Indonesia-based tropical freshwater fish exporter supplying ornamental fish and freshwater shrimp to international wholesalers, importers and distributors.",
     images: ["/images/og-cover.jpg"],
   },
   alternates: {
@@ -94,7 +94,7 @@ const jsonLd = [
     },
     image: absoluteUrl("/images/og-cover.jpg"),
     description:
-      "Freshwater shrimp from the Neo Caridina and Caridina promotional list, alongside Corydoras and Guppies from Indonesia.",
+      "Siripku is an Indonesia-based tropical freshwater fish exporter supplying ornamental fish and freshwater shrimp to international wholesalers, importers and distributors.",
     email: "export.siripku@gmail.com",
     telephone: "+62-896-5245-6206",
     address: {

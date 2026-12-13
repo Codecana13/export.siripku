@@ -63,7 +63,7 @@ export default function ExportProcess() {
             transition={{ duration: 0.5 }}
             className="inline-block text-cyan-400 text-sm font-semibold tracking-[0.2em] uppercase mb-4"
           >
-            How It Works
+            Export Workflow
           </motion.span>
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
@@ -71,7 +71,7 @@ export default function ExportProcess() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6"
           >
-            Seamless <span className="gradient-text">Export Process</span>
+            Wholesale <span className="gradient-text">Export Process</span>
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -79,8 +79,9 @@ export default function ExportProcess() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg text-gray-400 max-w-3xl mx-auto"
           >
-            From inquiry to delivery, our streamlined 6-step process ensures a smooth 
-            and transparent trading experience.
+            From inquiry to delivery, our streamlined process covers species sourcing,
+            quality grading, health certification, IATA-compliant packing, and international
+            air freight coordination — all managed for wholesale importers and distributors.
           </motion.p>
         </div>
 
