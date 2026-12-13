@@ -1,13 +1,9 @@
 # 印尼观赏鱼供应商怎么选:10项评估清单
 <!-- slug 建议: /zh/blog/indonesian-ornamental-fish-supplier-checklist -->
 
-- SEO title: 印尼观赏鱼供应商怎么选:10项清单 | Siripku
-- Meta description: 选印尼观赏鱼供应商前,用这10项清单核对出口文件、设施实拍、分级标准、起订量、充氧打包与DOA赔付条款,再索取逐项列明的FOB或CIF报价单。
-- 图片 alt: 见文中三处占位
-
 挑选印尼观赏鱼供应商,先核对三件事:可验证的出口文件、能现场拍摄的养殖与打包过程、写进报价单的条款。三项缺一,单价再低也会在到货损耗里亏回去。从询价到到货的完整环节,可先看 [印尼观赏鱼进口流程](/zh/blog/import-ornamental-fish-from-indonesia-process)。
 
-![印尼观赏鱼养殖场暂养缸实拍视频截图占位](待填: Cloudinary 图片URL)
+![印尼观赏鱼养殖场暂养缸实拍](https://res.cloudinary.com/dxnj8mv51/image/upload/v1796192092/siripku/articles/seo-article-img-07.png)
 
 ## 一、10项评估清单(按决策权重排序)
 
@@ -44,7 +40,7 @@
 
 想系统了解出口鱼种、分级与采购节奏,可读 [印尼观赏鱼批发供应商采购指南](/zh/blog/indonesian-ornamental-fish-wholesale-supplier-guide)。
 
-![印尼观赏鱼充氧打包与外箱实拍占位](待填: Cloudinary 图片URL)
+![印尼观赏鱼充氧打包与外箱实拍](https://res.cloudinary.com/dxnj8mv51/image/upload/v1796192097/siripku/articles/seo-article-img-08.png)
 
 ## 常见问题
 
@@ -60,7 +56,7 @@
 
 [待填: 实际门到门时效]。报价单应写明打包日、航班与预计到达日,以形式发票 PI 上的时间为准。
 
-![印尼观赏鱼分级台灯光下验收占位](待填: Cloudinary 图片URL)
+![印尼观赏鱼分级台灯光下验收](https://res.cloudinary.com/dxnj8mv51/image/upload/v1796192100/siripku/articles/seo-article-img-09.png)
 
 ## 获取报价单
 

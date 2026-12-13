@@ -1,12 +1,8 @@
 # 如何从印尼进口观赏鱼:完整流程
 
-- SEO title: 如何从印尼进口观赏鱼:完整流程 | Siripku   (25字符)
-- Meta description: 从询价、形式发票、充氧打包到清关验收,用五个步骤讲清印尼观赏鱼进口流程:每一步必须索取的文件清单、真实时间节点、DOA索赔证据与常见失误及风险点。
-- 图片 alt: 见文中三处占位
-
 从印尼进口观赏鱼分五步:确认规格与目的机场、索取 FOB/CIF 报价与 PI、充氧打包、出口空运、清关验收。文件要求以两国主管部门现行规定为准 [待核实: 附官方来源链接]。
 
-![印尼观赏鱼出口前暂养与分级工序占位](待填: Cloudinary 图片URL)
+![印尼观赏鱼出口前暂养与分级工序](https://res.cloudinary.com/dxnj8mv51/image/upload/v1796192083/siripku/articles/seo-article-img-04.png)
 
 ## 步骤一:询价前先把四件事写清楚
 
@@ -28,9 +24,11 @@
 
 目的国的进口许可、检疫申报与隔离要求由进口方负责办理,务必提前向当地主管部门确认 [待核实: 附官方来源链接]。拆箱验收要留证据:外箱与封条照片、逐袋开箱视频、死亡尾数计数画面,并在索赔窗口内提交 [待填: 索赔窗口与所需证据]。印尼观赏鱼进口流程走完一遍后,把每一步的时间记下来,下一单就能压掉等待时间。
 
+验收之后要做复盘:哪一步等待最久、哪一批损耗最高、哪份文件最容易补。把这些写进自己的采购记录,下一单的沟通成本会明显下降。索赔条款的具体谈法见 [DOA 赔付政策怎么谈](/zh/blog/ornamental-fish-doa-claim-policy)。
+
 选供应商的核对方法见 [印尼观赏鱼供应商怎么选](/zh/blog/indonesian-ornamental-fish-supplier-checklist);出口鱼种与采购节奏见 [印尼观赏鱼批发供应商采购指南](/zh/blog/indonesian-ornamental-fish-wholesale-supplier-guide)。
 
-![印尼观赏鱼空运装箱与标签实拍占位](待填: Cloudinary 图片URL)
+![印尼观赏鱼空运装箱与标签实拍](https://res.cloudinary.com/dxnj8mv51/image/upload/v1796192086/siripku/articles/seo-article-img-05.png)
 
 ## 常见问题
 
@@ -46,7 +44,7 @@
 
 [待填: 索赔窗口]。超过窗口再提,对方通常无法向航空公司追责,这也是为什么拆箱视频必须在第一时间拍。
 
-![印尼观赏鱼到货拆箱验收占位](待填: Cloudinary 图片URL)
+![印尼观赏鱼到货拆箱验收](https://res.cloudinary.com/dxnj8mv51/image/upload/v1796192089/siripku/articles/seo-article-img-06.png)
 
 ## 获取报价单
 
