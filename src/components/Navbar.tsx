@@ -25,7 +25,6 @@ const speciesLinks = [
   { name: "Discus", href: "/species/discus-exporter", scientific: "Symphysodon spp." },
   { name: "Betta", href: "/species/betta-exporter", scientific: "Betta splendens & wild spp." },
   { name: "Tetra", href: "/species/tetra-exporter", scientific: "Characidae family" },
-  { name: "Pleco", href: "/species/pleco-exporter", scientific: "Loricariidae family" },
 ];
 
 export default function Navbar() {

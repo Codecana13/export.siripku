@@ -10,7 +10,6 @@ const fishLinks = [
   { name: "Discus Export", href: "/species/discus-exporter" },
   { name: "Betta Export", href: "/species/betta-exporter" },
   { name: "Tetra Export", href: "/species/tetra-exporter" },
-  { name: "Pleco Export", href: "/species/pleco-exporter" },
 ];
 
 const companyLinks = [

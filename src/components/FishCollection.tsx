@@ -8,6 +8,8 @@ import { getCloudinaryUrl } from "@/lib/cloudinary";
 import { SHRIMP_CATALOG } from "@/lib/shrimp-catalog";
 import { GUPPY_CATALOG } from "@/lib/guppy-catalog";
 import { CORYDORAS_CATALOG } from "@/lib/corydoras-catalog";
+import { BETTA_CATALOG } from "@/lib/betta-catalog";
+import { TETRA_MIX_CATALOG } from "@/lib/tetra-catalog";
 
 interface FishCategory {
   name: string;
@@ -134,7 +136,7 @@ const fishCategories: FishCategory[] = [
   {
     name: "Discus",
     scientific: "Symphysodon spp.",
-    image: "https://res.cloudinary.com/dxnj8mv51/image/upload/siripku/discus-catalog/wild-discus",
+    image: getCloudinaryUrl(TETRA_MIX_CATALOG[19].publicId, { watermark: true }),
     description:
       "Show-grade Discus with intense coloration and perfect body form. Wild and captive-bred varieties available for discerning collectors and breeders.",
     galleryCategory: "Discus",
@@ -144,7 +146,7 @@ const fishCategories: FishCategory[] = [
   {
     name: "Betta",
     scientific: "Betta splendens & wild spp.",
-    image: "https://res.cloudinary.com/dxnj8mv51/image/upload/siripku/betta-catalog/halfmoon-betta",
+    image: getCloudinaryUrl(BETTA_CATALOG[0].publicId, { watermark: true }),
     description:
       "Halfmoon, Plakat, Crown Tail, and wild Betta species. Bred for superior finnage, color intensity, and genetic diversity for international markets.",
     galleryCategory: "Betta",
@@ -154,22 +156,12 @@ const fishCategories: FishCategory[] = [
   {
     name: "Tetra",
     scientific: "Characidae family",
-    image: "https://res.cloudinary.com/dxnj8mv51/image/upload/siripku/tetra-catalog/cardinal-tetra",
+    image: getCloudinaryUrl(TETRA_MIX_CATALOG[4].publicId, { watermark: true }),
     description:
       "Cardinal, Neon, Rummynose, Emperor, and other schooling tetras. Vibrant colors and peaceful temperament ideal for community aquarium exports.",
     galleryCategory: "Tetra",
     tag: "Community Fish",
     href: "/species/tetra-exporter",
-  },
-  {
-    name: "Pleco",
-    scientific: "Loricariidae family",
-    image: "https://res.cloudinary.com/dxnj8mv51/image/upload/siripku/pleco-catalog/bristlenose-pleco",
-    description:
-      "Bristlenose, Clown, Zebra, and other L-number Plecos. Algae-eating catfish with unique patterns, bred for the global ornamental fish trade.",
-    galleryCategory: "Pleco",
-    tag: "Specialty Fish",
-    href: "/species/pleco-exporter",
   },
 ];
 
