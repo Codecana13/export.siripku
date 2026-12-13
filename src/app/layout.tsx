@@ -111,10 +111,10 @@ const jsonLd = [
       availableLanguage: ["English", "Indonesian"],
     },
     sameAs: [
-      "https://instagram.com/siripkuexport",
-      "https://facebook.com/siripkuexport",
-      "https://youtube.com/@siripkuexport",
-      "https://tiktok.com/@siripkuexport",
+      "https://www.instagram.com/siripku_official",
+      "https://web.facebook.com/siripku.id",
+      "https://www.youtube.com/@siripku_id",
+      "https://www.tiktok.com/@siripku.id",
     ],
   },
   {

@@ -129,7 +129,7 @@ export default function Footer() {
             <div className="flex gap-3">
               {/* Instagram */}
               <a
-                href="https://instagram.com/siripkuexport"
+                href="https://www.instagram.com/siripku_official"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-xl glass flex items-center justify-center text-gray-400 hover:text-cyan-400 hover:border-cyan-500/30 transition-all"
@@ -141,7 +141,7 @@ export default function Footer() {
               </a>
               {/* Facebook */}
               <a
-                href="https://facebook.com/siripkuexport"
+                href="https://web.facebook.com/siripku.id"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-xl glass flex items-center justify-center text-gray-400 hover:text-cyan-400 hover:border-cyan-500/30 transition-all"
@@ -153,7 +153,7 @@ export default function Footer() {
               </a>
               {/* YouTube */}
               <a
-                href="https://youtube.com/@siripkuexport"
+                href="https://www.youtube.com/@siripku_id"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-xl glass flex items-center justify-center text-gray-400 hover:text-cyan-400 hover:border-cyan-500/30 transition-all"
@@ -165,7 +165,7 @@ export default function Footer() {
               </a>
               {/* TikTok */}
               <a
-                href="https://tiktok.com/@siripkuexport"
+                href="https://www.tiktok.com/@siripku.id"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-xl glass flex items-center justify-center text-gray-400 hover:text-cyan-400 hover:border-cyan-500/30 transition-all"
