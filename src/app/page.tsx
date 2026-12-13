@@ -2,6 +2,9 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
 import FishCollection from "@/components/FishCollection";
+import OurStory from "@/components/OurStory";
+import OurFacilities from "@/components/OurFacilities";
+import LifeAtOurFarm from "@/components/LifeAtOurFarm";
 import WhyChooseUs from "@/components/WhyChooseUs";
 import ExportProcess from "@/components/ExportProcess";
 import Gallery from "@/components/Gallery";
@@ -139,6 +142,9 @@ export default function Home() {
       <Hero />
       <About />
       <FishCollection />
+      <OurStory />
+      <OurFacilities />
+      <LifeAtOurFarm />
       <WhyChooseUs />
       <ExportProcess />
       <Gallery />

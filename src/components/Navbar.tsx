@@ -8,6 +8,7 @@ import Image from "next/image";
 const navLinks = [
   { name: "Home", href: "/#hero" },
   { name: "About", href: "/#about" },
+  { name: "Our Story", href: "/#our-story" },
   { name: "Species", href: "/#collection", isDropdown: true },
   { name: "Why Us", href: "/#why-us" },
   { name: "Process", href: "/#process" },
