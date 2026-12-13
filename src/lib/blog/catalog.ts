@@ -47,6 +47,7 @@ async function fetchBlogCatalogUncached(params: {
   query: string;
   category: string;
   limit: number;
+  language: string;
 }): Promise<BlogCatalogResult> {
   const supabase = createPublicBlogClient();
   if (!supabase) {
@@ -63,6 +64,7 @@ async function fetchBlogCatalogUncached(params: {
 
   const cleanQuery = sanitizeSearch(params.query);
   const cleanCategory = params.category.trim();
+  const language = params.language || 'en';
   const isFiltered = Boolean(cleanQuery || cleanCategory);
   const requestedPage = Math.max(1, params.page);
 
@@ -72,12 +74,14 @@ async function fetchBlogCatalogUncached(params: {
       .from('articles')
       .select('category')
       .eq('status', 'published')
+      .eq('language', language)
       .not('category', 'is', null),
     !isFiltered
       ? supabase
           .from('articles')
           .select(BLOG_CARD_COLUMNS)
           .eq('status', 'published')
+          .eq('language', language)
           .order('is_featured', { ascending: false, nullsFirst: false })
           .order('published_at', { ascending: false, nullsFirst: false })
           .order('created_at', { ascending: false })
@@ -103,6 +107,7 @@ async function fetchBlogCatalogUncached(params: {
       .from('articles')
       .select(BLOG_CARD_COLUMNS, selectOpts || { count: 'exact' })
       .eq('status', 'published')
+      .eq('language', language)
       .order('published_at', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false });
 
@@ -181,9 +186,9 @@ async function fetchBlogCatalogUncached(params: {
 }
 
 const getCachedBlogCatalog = unstable_cache(
-  async (page: number, query: string, category: string, limit: number) =>
-    fetchBlogCatalogUncached({ page, query, category, limit }),
-  ['blog-catalog-v1'],
+  async (page: number, query: string, category: string, limit: number, language: string) =>
+    fetchBlogCatalogUncached({ page, query, category, limit, language }),
+  ['blog-catalog-v2'],
   {
     revalidate: 60,
     tags: ['blog-articles'],
@@ -195,14 +200,16 @@ export async function getBlogCatalog(options?: {
   query?: string;
   category?: string;
   limit?: number;
+  language?: string;
 }): Promise<BlogCatalogResult> {
   const page = Math.max(1, Number(options?.page) || 1);
   const query = (options?.query || '').trim();
   const category = (options?.category || '').trim();
   const limit = options?.limit || BLOG_PAGE_SIZE;
+  const language = (options?.language || 'en').trim();
 
   try {
-    return await getCachedBlogCatalog(page, query, category, limit);
+    return await getCachedBlogCatalog(page, query, category, limit, language);
   } catch (error) {
     console.error('Failed to load cached blog catalog:', error);
     return {

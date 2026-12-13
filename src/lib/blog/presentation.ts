@@ -94,7 +94,7 @@ export function shouldRenderArticleHero(ogImage: string | null, html: string) {
 
 export function extractFaqs(html: string) {
   const faqHeading =
-    /<h[2-6][^>]*>[\s\S]*?(?:frequently asked questions|\bfaq\b)[\s\S]*?<\/h[2-6]>/i.exec(html);
+    /<h[2-6][^>]*>[\s\S]*?(?:frequently asked questions|\bfaq\b|常见问题|常见问答|常见问题解答|問與答)[\s\S]*?<\/h[2-6]>/i.exec(html);
   if (!faqHeading) return [];
 
   const afterHeading = html.slice((faqHeading.index || 0) + faqHeading[0].length);

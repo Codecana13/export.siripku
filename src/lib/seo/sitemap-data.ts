@@ -43,38 +43,61 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   let articlePages: MetadataRoute.Sitemap = [];
+  let zhArticlePages: MetadataRoute.Sitemap = [];
 
   if (isSupabaseConfigured()) {
     try {
       const supabase = await createServerSupabaseClient();
       const { data: articles } = await supabase
         .from('articles')
-        .select('slug, published_at, updated_at, created_at')
+        .select('slug, published_at, updated_at, created_at, language')
         .eq('status', 'published')
         .order('published_at', { ascending: false, nullsFirst: false })
         .order('created_at', { ascending: false });
 
-      articlePages = (articles ?? [])
-        .filter((article) => article.slug)
-        .map((article) => {
-          const dates = buildArticleDates({
-            created_at: article.created_at ?? null,
-            published_at: article.published_at ?? null,
-            updated_at: article.updated_at ?? null,
-          });
-          const lastmodSource = dates.modifiedAt || dates.publishedAt;
-
-          return {
-            url: absoluteUrl(`/blog/${article.slug}`),
-            lastModified: lastmodSource ? new Date(lastmodSource) : new Date(),
-            changeFrequency: 'weekly' as const,
-            priority: 0.7,
-          };
+      const toEntry = (article: { created_at: string | null; published_at: string | null; updated_at: string | null }) => {
+        const dates = buildArticleDates({
+          created_at: article.created_at ?? null,
+          published_at: article.published_at ?? null,
+          updated_at: article.updated_at ?? null,
         });
+        const lastmodSource = dates.modifiedAt || dates.publishedAt;
+        return lastmodSource ? new Date(lastmodSource) : new Date();
+      };
+
+      articlePages = (articles ?? [])
+        .filter((article) => article.slug && (article.language ?? 'en') !== 'zh')
+        .map((article) => ({
+          url: absoluteUrl(`/blog/${article.slug}`),
+          lastModified: toEntry(article),
+          changeFrequency: 'weekly' as const,
+          priority: 0.7,
+        }));
+
+      zhArticlePages = (articles ?? [])
+        .filter((article) => article.slug && article.language === 'zh')
+        .map((article) => ({
+          url: absoluteUrl(`/zh/blog/${article.slug}`),
+          lastModified: toEntry(article),
+          changeFrequency: 'weekly' as const,
+          priority: 0.7,
+        }));
     } catch (error) {
       console.error('Failed to load published articles for sitemap:', error);
     }
   }
 
-  return [...staticPages, ...speciesPages, ...categoryPages, ...authorPages, ...articlePages];
+  const zhPages: MetadataRoute.Sitemap = [
+    staticEntry('/zh/blog', { changeFrequency: 'weekly', priority: 0.8 }),
+  ];
+
+  return [
+    ...staticPages,
+    ...speciesPages,
+    ...categoryPages,
+    ...authorPages,
+    ...articlePages,
+    ...zhPages,
+    ...zhArticlePages,
+  ];
 }

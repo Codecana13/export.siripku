@@ -15,6 +15,7 @@ const navLinks = [
   { name: "Testimonials", href: "/#testimonials" },
   { name: "FAQ", href: "/#faq" },
   { name: "Blog", href: "/blog" },
+  { name: "中文", href: "/zh/blog" },
 ];
 
 export default function Navbar() {
