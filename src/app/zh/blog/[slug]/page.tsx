@@ -42,10 +42,33 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const metaTitle = title.includes('|') ? { absolute: title } : title;
   const description = article.meta_description || '';
 
+  // Translations are stored as `<en-slug>-zh`; declare the pair when the English original exists.
+  const enSlug = slug.endsWith('-zh') ? slug.slice(0, -3) : null;
+  const { data: enTwin } = enSlug
+    ? await (await createServerSupabaseClient())
+        .from('articles')
+        .select('slug')
+        .eq('slug', enSlug)
+        .eq('status', 'published')
+        .eq('language', 'en')
+        .maybeSingle()
+    : { data: null };
+
   return {
     title: metaTitle,
     description,
-    alternates: { canonical: canonicalUrl },
+    alternates: {
+      canonical: canonicalUrl,
+      ...(enTwin && enSlug
+        ? {
+            languages: {
+              en: absoluteUrl(`/blog/${enSlug}`),
+              'zh-Hans': absoluteUrl(`/zh/blog/${slug}`),
+              'x-default': absoluteUrl(`/blog/${enSlug}`),
+            },
+          }
+        : {}),
+    },
     openGraph: {
       title: metaTitle,
       description,

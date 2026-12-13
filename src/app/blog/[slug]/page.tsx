@@ -49,10 +49,31 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
   const author = getAuthorProfile(article.author_slug);
 
+  // zh/ route renders a translation as `<en-slug>-zh`; when that twin exists, declare the pair.
+  const zhTwinSlug = `${slug}-zh`;
+  const { data: zhTwin } = await supabase
+    .from('articles')
+    .select('slug')
+    .eq('slug', zhTwinSlug)
+    .eq('status', 'published')
+    .eq('language', 'zh')
+    .maybeSingle();
+
   return {
     title: metaTitle,
     description,
-    alternates: { canonical: canonicalUrl },
+    alternates: {
+      canonical: canonicalUrl,
+      ...(zhTwin
+        ? {
+            languages: {
+              en: absoluteUrl(`/blog/${slug}`),
+              'zh-Hans': absoluteUrl(`/zh/blog/${zhTwinSlug}`),
+              'x-default': absoluteUrl(`/blog/${slug}`),
+            },
+          }
+        : {}),
+    },
     openGraph: {
       title: metaTitle,
       description,
