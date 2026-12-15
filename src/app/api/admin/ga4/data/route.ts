@@ -34,7 +34,11 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ success: true, report });
   } catch (err: any) {
-    console.error('GA4 Data API Error:', err);
-    return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });
+    console.error('GA4 Data API Error:', err.message || err);
+    return NextResponse.json({
+      success: false,
+      error: err.message || 'GA4_API_ERROR',
+      message: 'Silakan klik tombol "Hubungkan Ulang / GA4 Permission" di atas untuk memberikan izin akses Google Analytics.'
+    }, { status: 200 });
   }
 }
