@@ -73,8 +73,31 @@ export async function GET(request: Request) {
       headers: { Authorization: `Bearer ${access_token}` },
     });
     const userinfo = userinfoRes.ok ? await userinfoRes.json() : null;
+    const googleEmail = userinfo?.email || '';
 
-    // Dapatkan user_id Supabase dari session cookie
+    // Ambil daftar situs GSC dari Google Search Console API
+    let selectedProperty = 'https://siripku.com/';
+    try {
+      const sitesRes = await fetch('https://www.googleapis.com/webmasters/v3/sites', {
+        headers: { Authorization: `Bearer ${access_token}` },
+      });
+      if (sitesRes.ok) {
+        const sitesData = await sitesRes.json();
+        const entries = sitesData.siteEntry || [];
+        const domainProp = entries.find((s: any) => s.siteUrl === 'sc-domain:siripku.com');
+        const urlProp = entries.find((s: any) => s.siteUrl === 'https://siripku.com/' || s.siteUrl === 'http://siripku.com/');
+        if (domainProp) {
+          selectedProperty = domainProp.siteUrl;
+        } else if (urlProp) {
+          selectedProperty = urlProp.siteUrl;
+        } else if (entries.length > 0) {
+          selectedProperty = entries[0].siteUrl;
+        }
+      }
+    } catch (e) {
+      console.error('Failed to fetch GSC sites list:', e);
+    }
+
     const supabase = await createServerSupabaseClient();
     const {
       data: { user },
@@ -95,7 +118,8 @@ export async function GET(request: Request) {
           access_token,
           refresh_token: refresh_token || '',
           expires_at: expiresAt,
-          property_url: userinfo?.email || '',
+          property_url: selectedProperty,
+          google_email: googleEmail,
           updated_at: new Date().toISOString(),
         },
         { onConflict: 'user_id' },
