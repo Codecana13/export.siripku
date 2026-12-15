@@ -26,90 +26,88 @@ interface AnalyticsOverview {
   totalKeywords: number;
 }
 
-const fetchGSCData = unstable_cache(
-  async (
-    siteUrl: string,
-    startDate: string,
-    endDate: string,
-    accessToken: string | null,
-  ) => {
-    if (!accessToken) {
-      return { error: 'GSC_NOT_CONNECTED' as const };
-    }
+async function fetchGSCData(
+  siteUrl: string,
+  startDate: string,
+  endDate: string,
+  accessToken: string | null,
+) {
+  if (!accessToken) {
+    return { error: 'GSC_NOT_CONNECTED' as const };
+  }
 
-    try {
-      const encodedSiteUrl = encodeURIComponent(siteUrl);
-      const res = await fetch(
-        `https://www.googleapis.com/webmasters/v3/sites/${encodedSiteUrl}/searchAnalytics/query`,
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            startDate,
-            endDate,
-            dimensions: ['query', 'page'],
-            rowLimit: 20,
-            orderBy: [{ field: 'clicks', sortOrder: 'DESCENDING' }],
-          }),
-          cache: 'no-store',
+  try {
+    const encodedSiteUrl = encodeURIComponent(siteUrl);
+    const res = await fetch(
+      `https://www.googleapis.com/webmasters/v3/sites/${encodedSiteUrl}/searchAnalytics/query`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
         },
-      );
+        body: JSON.stringify({
+          startDate,
+          endDate,
+          dimensions: ['query', 'page'],
+          rowLimit: 20,
+          orderBy: [{ field: 'clicks', sortOrder: 'DESCENDING' }],
+        }),
+        cache: 'no-store',
+      },
+    );
 
-      if (!res.ok) {
-        if (res.status === 401 || res.status === 403) {
-          return { error: 'GSC_TOKEN_EXPIRED' as const };
-        }
-        return { error: 'GSC_API_ERROR' as const };
+    if (!res.ok) {
+      const errBody = await res.text();
+      console.error('GSC API error response:', errBody);
+      if (res.status === 401 || res.status === 403) {
+        return { error: 'GSC_TOKEN_EXPIRED' as const };
       }
-
-      const data: GSCResponse = await res.json();
-      return { data };
-    } catch {
-      return { error: 'GSC_FETCH_ERROR' as const };
-    }
-  },
-  ['admin-gsc-data'],
-  { revalidate: 60 * 60 },
-);
-
-const fetchVercelData = unstable_cache(
-  async (range: string) => {
-    const token = process.env.VERCEL_API_TOKEN;
-    const projectId = process.env.VERCEL_PROJECT_ID;
-    const domain = process.env.NEXT_PUBLIC_SITE_URL?.replace(/^https?:\/\//, '') || 'siripku.com';
-
-    if (!token || !projectId) {
-      return { error: 'VERCEL_NOT_CONFIGURED' as const };
+      return { error: 'GSC_API_ERROR' as const };
     }
 
-    try {
-      const res = await fetch(
-        `https://api.vercel.com/analytics/v1/aggregate?domain=${encodeURIComponent(domain)}&property=views&range=${range}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          cache: 'no-store',
+    const data: GSCResponse = await res.json();
+    return { data };
+  } catch (err) {
+    console.error('GSC fetch exception:', err);
+    return { error: 'GSC_FETCH_ERROR' as const };
+  }
+}
+
+async function fetchVercelData(range: string) {
+  const token = process.env.VERCEL_API_TOKEN;
+  const projectId = process.env.VERCEL_PROJECT_ID;
+  const domain = process.env.NEXT_PUBLIC_SITE_URL?.replace(/^https?:\/\//, '') || 'siripku.com';
+
+  if (!token || !projectId) {
+    return { error: 'VERCEL_NOT_CONFIGURED' as const };
+  }
+
+  try {
+    const res = await fetch(
+      `https://api.vercel.com/analytics/v1/aggregate?domain=${encodeURIComponent(domain)}&property=views&range=${range}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
         },
-      );
+        cache: 'no-store',
+      },
+    );
 
-      if (!res.ok) {
-        return { error: 'VERCEL_API_ERROR' as const };
-      }
-
-      const data = await res.json();
-      return { data };
-    } catch {
-      return { error: 'VERCEL_FETCH_ERROR' as const };
+    if (!res.ok) {
+      const errBody = await res.text();
+      console.error('Vercel API error response:', errBody);
+      return { error: 'VERCEL_API_ERROR' as const };
     }
-  },
-  ['admin-vercel-data'],
-  { revalidate: 60 * 15 },
-);
+
+    const data = await res.json();
+    return { data };
+  } catch (err) {
+    console.error('Vercel fetch exception:', err);
+    return { error: 'VERCEL_FETCH_ERROR' as const };
+  }
+}
 
 export default async function AnalyticsPage({
   searchParams,
