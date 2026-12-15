@@ -1,103 +1,394 @@
-'use client';
+import {
+  BarChart3, TrendingUp, Globe, Link as LinkIcon, FileText, Search,
+  AlertTriangle, CheckCircle2, ArrowUpRight, Mail,
+} from 'lucide-react';
+import { unstable_cache } from 'next/cache';
+import { cookies } from 'next/headers';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
 
-import { BarChart3, TrendingUp, Globe, Link as LinkIcon, FileText, Search, AlertTriangle, CheckCircle2, ArrowUpRight } from 'lucide-react';
+interface GSCRow {
+  keys: string[];
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number;
+}
 
-const topKeywords = [
-  { keyword: 'ornamental fish exporter indonesia', position: 3, change: '+2', volume: '2.4K', ctr: '12.5%' },
-  { keyword: 'guppy fish exporter', position: 5, change: '+1', volume: '1.8K', ctr: '8.3%' },
-  { keyword: 'discus fish supplier indonesia', position: 7, change: '+3', volume: '1.2K', ctr: '6.7%' },
-  { keyword: 'tropical fish wholesale indonesia', position: 12, change: '-1', volume: '980', ctr: '4.2%' },
-  { keyword: 'betta fish exporter', position: 8, change: '+5', volume: '1.5K', ctr: '7.1%' },
-  { keyword: 'live fish export indonesia', position: 15, change: '+2', volume: '850', ctr: '3.1%' },
-];
+interface GSCResponse {
+  rows?: GSCRow[];
+}
 
-const topPages = [
-  { page: '/blog/guide-importing-ornamental-fish', views: '3,421', avgPosition: '4.2', ctr: '11.2%' },
-  { page: '/species/guppy-exporter', views: '2,856', avgPosition: '5.8', ctr: '8.9%' },
-  { page: '/blog/premium-guppy-strains', views: '2,143', avgPosition: '6.1', ctr: '7.4%' },
-  { page: '/species/discus-exporter', views: '1,987', avgPosition: '8.3', ctr: '5.6%' },
-  { page: '/', views: '5,234', avgPosition: '3.1', ctr: '14.2%' },
-];
+interface AnalyticsOverview {
+  organicClicks: number;
+  organicImpressions: number;
+  avgCTR: number;
+  avgPosition: number;
+  totalKeywords: number;
+}
 
-export default function AnalyticsPage() {
+const fetchGSCData = unstable_cache(
+  async (
+    siteUrl: string,
+    startDate: string,
+    endDate: string,
+    accessToken: string | null,
+  ) => {
+    if (!accessToken) {
+      return { error: 'GSC_NOT_CONNECTED' as const };
+    }
+
+    try {
+      const encodedSiteUrl = encodeURIComponent(siteUrl);
+      const res = await fetch(
+        `https://www.googleapis.com/webmasters/v3/sites/${encodedSiteUrl}/searchAnalytics/query`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            startDate,
+            endDate,
+            dimensions: ['query', 'page'],
+            rowLimit: 20,
+            orderBy: [{ field: 'clicks', sortOrder: 'DESCENDING' }],
+          }),
+          cache: 'no-store',
+        },
+      );
+
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          return { error: 'GSC_TOKEN_EXPIRED' as const };
+        }
+        return { error: 'GSC_API_ERROR' as const };
+      }
+
+      const data: GSCResponse = await res.json();
+      return { data };
+    } catch {
+      return { error: 'GSC_FETCH_ERROR' as const };
+    }
+  },
+  ['admin-gsc-data'],
+  { revalidate: 60 * 60 },
+);
+
+const fetchVercelData = unstable_cache(
+  async (range: string) => {
+    const token = process.env.VERCEL_API_TOKEN;
+    const projectId = process.env.VERCEL_PROJECT_ID;
+    const domain = process.env.NEXT_PUBLIC_SITE_URL?.replace(/^https?:\/\//, '') || 'siripku.com';
+
+    if (!token || !projectId) {
+      return { error: 'VERCEL_NOT_CONFIGURED' as const };
+    }
+
+    try {
+      const res = await fetch(
+        `https://api.vercel.com/analytics/v1/aggregate?domain=${encodeURIComponent(domain)}&property=views&range=${range}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          cache: 'no-store',
+        },
+      );
+
+      if (!res.ok) {
+        return { error: 'VERCEL_API_ERROR' as const };
+      }
+
+      const data = await res.json();
+      return { data };
+    } catch {
+      return { error: 'VERCEL_FETCH_ERROR' as const };
+    }
+  },
+  ['admin-vercel-data'],
+  { revalidate: 60 * 15 },
+);
+
+export default async function AnalyticsPage({
+  searchParams,
+}: {
+  searchParams: { [key: string]: string | string[] | undefined };
+}) {
+  const params = await searchParams;
+  const range = (params.range as string) || '7d';
+  const endDate = new Date().toISOString().split('T')[0];
+  const startDate = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://siripku.com/';
+
+  // Ambil access_token GSC di luar unstable_cache (cookies() tidak boleh di dalam cache)
+  const cookieStore = await cookies();
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  let accessToken: string | null = null;
+  if (user) {
+    const { data: creds } = await supabase
+      .from('gsc_credentials')
+      .select('access_token')
+      .eq('user_id', user.id)
+      .single();
+    accessToken = creds?.access_token ?? null;
+  }
+
+  const gscResult = await fetchGSCData(siteUrl, startDate, endDate, accessToken);
+  const vercelResult = await fetchVercelData(range);
+
+  const gscConnected = !('error' in gscResult) && !!gscResult.data?.rows?.length;
+  const vercelConnected = !('error' in vercelResult);
+
+  // Hitung overview stats dari GSC rows
+  const rows: GSCRow[] = gscConnected ? (gscResult.data?.rows ?? []) : [];
+  const overview: AnalyticsOverview = {
+    organicClicks: rows.reduce((sum, r) => sum + r.clicks, 0),
+    organicImpressions: rows.reduce((sum, r) => sum + r.impressions, 0),
+    avgCTR: rows.length > 0 ? rows.reduce((sum, r) => sum + r.ctr, 0) / rows.length : 0,
+    avgPosition: rows.length > 0 ? rows.reduce((sum, r) => sum + r.position, 0) / rows.length : 0,
+    totalKeywords: rows.length,
+  };
+
+  // Top keywords (dimensions: query, page -> group by query)
+  const keywordMap = new Map<string, { clicks: number; impressions: number; ctr: number; position: number; count: number }>();
+  rows.forEach((r) => {
+    const kw = r.keys[0] || '';
+    const existing = keywordMap.get(kw);
+    if (existing) {
+      existing.clicks += r.clicks;
+      existing.impressions += r.impressions;
+      existing.ctr += r.ctr;
+      existing.position += r.position;
+      existing.count += 1;
+    } else {
+      keywordMap.set(kw, { clicks: r.clicks, impressions: r.impressions, ctr: r.ctr, position: r.position, count: 1 });
+    }
+  });
+
+  const topKeywords = Array.from(keywordMap.entries())
+    .map(([keyword, v]) => ({
+      keyword,
+      clicks: v.clicks,
+      impressions: v.impressions,
+      ctr: v.ctr / v.count,
+      position: v.position / v.count,
+    }))
+    .sort((a, b) => b.clicks - a.clicks)
+    .slice(0, 10);
+
+  // Top pages (dimensions: query, page -> group by page)
+  const pageMap = new Map<string, { clicks: number; impressions: number }>();
+  rows.forEach((r) => {
+    const page = r.keys[1] || '/';
+    const existing = pageMap.get(page);
+    if (existing) {
+      existing.clicks += r.clicks;
+      existing.impressions += r.impressions;
+    } else {
+      pageMap.set(page, { clicks: r.clicks, impressions: r.impressions });
+    }
+  });
+
+  const topPages = Array.from(pageMap.entries())
+    .map(([page, v]) => ({ page, clicks: v.clicks, impressions: v.impressions }))
+    .sort((a, b) => b.clicks - a.clicks)
+    .slice(0, 10);
+
+  const gscAuthUrl = `/api/admin/gsc/auth`;
+
   return (
     <div className="space-y-6 admin-fade-in">
-      <div>
-        <h1 className="text-2xl font-bold" style={{ color: 'var(--admin-text)' }}>SEO Analytics</h1>
-        <p className="text-sm mt-1" style={{ color: 'var(--admin-text-muted)' }}>Monitor your search performance and SEO health.</p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold" style={{ color: 'var(--admin-text)' }}>SEO Analytics</h1>
+          <p className="text-sm mt-1" style={{ color: 'var(--admin-text-muted)' }}>
+            Data real dari Google Search Console dan Vercel Analytics.
+          </p>
+        </div>
+        {!gscConnected && (
+          <a href={gscAuthUrl} className="admin-btn admin-btn-primary shrink-0">
+            Connect Google Search Console
+          </a>
+        )}
       </div>
+
+      {/* GSC Connection Status */}
+      {!gscConnected && (
+        <div className="admin-card p-4" style={{ background: 'var(--admin-input-bg)' }}>
+          <div className="flex items-center gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-400" />
+            <div>
+              <p className="text-sm font-medium" style={{ color: 'var(--admin-text)' }}>
+                Google Search Console belum terhubung
+              </p>
+              <p className="text-xs" style={{ color: 'var(--admin-text-muted)' }}>
+                Klik tombol "Connect Google Search Console" di atas untuk login via Gmail dan ambil data SEO langsung dari GSC.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Overview Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: 'Indexed Pages', value: '32', icon: FileText, change: '+4', color: 'text-cyan-400' },
-          { label: 'Organic Clicks', value: '8.2K', icon: TrendingUp, change: '+23%', color: 'text-emerald-400' },
-          { label: 'Avg. Position', value: '6.8', icon: Search, change: '+1.2', color: 'text-amber-400' },
-          { label: 'Avg. CTR', value: '7.4%', icon: BarChart3, change: '+0.8%', color: 'text-purple-400' },
-        ].map((stat, i) => {
-          const Icon = stat.icon;
-          return (
-            <div key={i} className="admin-card p-5">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs" style={{ color: 'var(--admin-text-muted)' }}>{stat.label}</span>
-                <Icon className={`w-4 h-4 ${stat.color}`} />
-              </div>
-              <p className="text-2xl font-bold" style={{ color: 'var(--admin-text)' }}>{stat.value}</p>
-              <span className="text-xs text-emerald-400">{stat.change} vs last month</span>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Traffic Chart placeholder */}
-      <div className="admin-card p-6">
-        <h2 className="text-lg font-semibold mb-4" style={{ color: 'var(--admin-text)' }}>Organic Traffic Trend</h2>
-        <div className="h-64 flex items-center justify-center rounded-xl" style={{ background: 'var(--admin-input-bg)' }}>
-          <div className="text-center">
-            <BarChart3 className="w-10 h-10 mx-auto mb-2 text-cyan-500/30" />
-            <p className="text-sm" style={{ color: 'var(--admin-text-muted)' }}>Connect Google Search Console for live data</p>
-            <button className="admin-btn admin-btn-primary text-xs mt-3 py-2 px-4">Connect GSC</button>
-          </div>
+        <div className="admin-card p-5">
+          <p className="text-xs font-medium mb-1" style={{ color: 'var(--admin-text-muted)' }}>Organic Clicks</p>
+          <p className="text-2xl font-bold" style={{ color: 'var(--admin-text)' }}>{overview.organicClicks.toLocaleString()}</p>
+          <span className="text-xs text-emerald-400">6 hari terakhir</span>
+        </div>
+        <div className="admin-card p-5">
+          <p className="text-xs font-medium mb-1" style={{ color: 'var(--admin-text-muted)' }}>Organic Impressions</p>
+          <p className="text-2xl font-bold" style={{ color: 'var(--admin-text)' }}>{overview.organicImpressions.toLocaleString()}</p>
+          <span className="text-xs text-emerald-400">{gscConnected ? 'Dari GSC' : 'Tidak tersedia'}</span>
+        </div>
+        <div className="admin-card p-5">
+          <p className="text-xs font-medium mb-1" style={{ color: 'var(--admin-text-muted)' }}>Avg. Position</p>
+          <p className="text-2xl font-bold" style={{ color: 'var(--admin-text)' }}>{overview.avgPosition.toFixed(1)}</p>
+          <span className="text-xs text-amber-400">{gscConnected ? 'Dari GSC' : 'Tidak tersedia'}</span>
+        </div>
+        <div className="admin-card p-5">
+          <p className="text-xs font-medium mb-1" style={{ color: 'var(--admin-text-muted)' }}>Avg. CTR</p>
+          <p className="text-2xl font-bold" style={{ color: 'var(--admin-text)' }}>{(overview.avgCTR * 100).toFixed(1)}%</p>
+          <span className="text-xs text-purple-400">{gscConnected ? 'Dari GSC' : 'Tidak tersedia'}</span>
         </div>
       </div>
+
+      {/* GSC Error / Vercel Error notices */}
+      {('error' in gscResult && gscResult.error === 'GSC_TOKEN_EXPIRED') && (
+        <div className="admin-card p-4" style={{ background: 'var(--admin-input-bg)' }}>
+          <p className="text-sm text-red-400">GSC token expired. Silakan connect ulang via tombol di atas.</p>
+        </div>
+      )}
+      {('error' in vercelResult) && (
+        <div className="admin-card p-4" style={{ background: 'var(--admin-input-bg)' }}>
+          <p className="text-sm text-red-400">Vercel Analytics tidak tersedia. Isi VERCEL_API_TOKEN dan VERCEL_PROJECT_ID di .env.</p>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {/* Top Keywords */}
         <div className="admin-card p-6">
-          <h2 className="text-lg font-semibold mb-4" style={{ color: 'var(--admin-text)' }}>Top Keywords</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold" style={{ color: 'var(--admin-text)' }}>Top Keywords</h2>
+            {gscConnected ? (
+              <span className="text-xs text-emerald-400">Data GSC real</span>
+            ) : (
+              <span className="text-xs text-amber-400">Connect GSC untuk data</span>
+            )}
+          </div>
           <table className="admin-table">
-            <thead><tr><th>Keyword</th><th>Pos.</th><th>Δ</th><th>Volume</th><th>CTR</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Keyword</th>
+                <th className="text-right">Clicks</th>
+                <th className="text-right">Impressions</th>
+                <th className="text-right">CTR</th>
+                <th className="text-right">Pos.</th>
+              </tr>
+            </thead>
             <tbody>
-              {topKeywords.map((kw, i) => (
-                <tr key={i}>
-                  <td className="text-sm font-medium" style={{ color: 'var(--admin-text)' }}>{kw.keyword}</td>
-                  <td><span className="text-sm font-bold text-cyan-400">{kw.position}</span></td>
-                  <td><span className={`text-xs font-medium ${kw.change.startsWith('+') ? 'text-emerald-400' : 'text-red-400'}`}>{kw.change}</span></td>
-                  <td className="text-xs">{kw.volume}</td>
-                  <td className="text-xs">{kw.ctr}</td>
+              {topKeywords.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="text-center py-4" style={{ color: 'var(--admin-text-muted)' }}>
+                    Belum ada data keyword.
+                  </td>
                 </tr>
-              ))}
+              ) : (
+                topKeywords.map((kw) => (
+                  <tr key={kw.keyword}>
+                    <td className="text-sm font-medium truncate max-w-[200px]" style={{ color: 'var(--admin-text)' }}>
+                      {kw.keyword}
+                    </td>
+                    <td className="text-sm text-right">{kw.clicks}</td>
+                    <td className="text-sm text-right">{kw.impressions}</td>
+                    <td className="text-sm text-right">
+                      {(kw.ctr * 100).toFixed(1)}%
+                    </td>
+                    <td className="text-sm text-right">{kw.position.toFixed(1)}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
 
         {/* Top Pages */}
         <div className="admin-card p-6">
-          <h2 className="text-lg font-semibold mb-4" style={{ color: 'var(--admin-text)' }}>Top Pages</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold" style={{ color: 'var(--admin-text)' }}>Top Pages</h2>
+            {gscConnected ? (
+              <span className="text-xs text-emerald-400">Data GSC real</span>
+            ) : (
+              <span className="text-xs text-amber-400">Connect GSC untuk data</span>
+            )}
+          </div>
           <table className="admin-table">
-            <thead><tr><th>Page</th><th>Views</th><th>Avg. Pos</th><th>CTR</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Page</th>
+                <th className="text-right">Clicks</th>
+                <th className="text-right">Impressions</th>
+              </tr>
+            </thead>
             <tbody>
-              {topPages.map((page, i) => (
-                <tr key={i}>
-                  <td className="text-xs font-medium text-cyan-400 max-w-[200px] truncate">{page.page}</td>
-                  <td className="text-sm">{page.views}</td>
-                  <td className="text-sm">{page.avgPosition}</td>
-                  <td className="text-sm">{page.ctr}</td>
+              {topPages.length === 0 ? (
+                <tr>
+                  <td colSpan={3} className="text-center py-4" style={{ color: 'var(--admin-text-muted)' }}>
+                    Belum ada data halaman.
+                  </td>
                 </tr>
-              ))}
+              ) : (
+                topPages.map((pg) => (
+                  <tr key={pg.page}>
+                    <td className="text-sm font-medium truncate max-w-[200px]" style={{ color: 'var(--admin-text)' }}>
+                      {pg.page}
+                    </td>
+                    <td className="text-sm text-right">{pg.clicks}</td>
+                    <td className="text-sm text-right">{pg.impressions}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Vercel Analytics Summary */}
+      <div className="admin-card p-6">
+        <h2 className="text-lg font-semibold mb-4" style={{ color: 'var(--admin-text)' }}>Vercel Analytics</h2>
+        {vercelConnected ? (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="p-4 rounded-xl" style={{ background: 'var(--admin-input-bg)' }}>
+              <p className="text-xs mb-1" style={{ color: 'var(--admin-text-muted)' }}>Page Views</p>
+              <p className="text-xl font-bold text-emerald-400">
+                {typeof vercelResult.data?.value === 'number' ? vercelResult.data.value.toLocaleString() : '-'}
+              </p>
+            </div>
+            <div className="p-4 rounded-xl" style={{ background: 'var(--admin-input-bg)' }}>
+              <p className="text-xs mb-1" style={{ color: 'var(--admin-text-muted)' }}>Range</p>
+              <p className="text-xl font-bold text-cyan-400">{range}</p>
+            </div>
+            <div className="p-4 rounded-xl" style={{ background: 'var(--admin-input-bg)' }}>
+              <p className="text-xs mb-1" style={{ color: 'var(--admin-text-muted)' }}>Domain</p>
+              <p className="text-xl font-bold text-purple-400 truncate">{siteUrl}</p>
+            </div>
+            <div className="p-4 rounded-xl" style={{ background: 'var(--admin-input-bg)' }}>
+              <p className="text-xs mb-1" style={{ color: 'var(--admin-text-muted)' }}>Status</p>
+              <p className="text-xl font-bold text-emerald-400">Connected</p>
+            </div>
+          </div>
+        ) : (
+          <div className="p-4 rounded-xl" style={{ background: 'var(--admin-input-bg)' }}>
+            <p className="text-sm" style={{ color: 'var(--admin-text-muted)' }}>
+              Vercel Analytics belum dikonfigurasi. Tambahkan VERCEL_API_TOKEN dan VERCEL_PROJECT_ID di .env.
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Site Health */}
@@ -105,18 +396,37 @@ export default function AnalyticsPage() {
         <h2 className="text-lg font-semibold mb-4" style={{ color: 'var(--admin-text)' }}>Site Health</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
-            { label: 'Sitemap Status', value: 'Healthy', icon: CheckCircle2, ok: true, detail: '32 URLs indexed' },
-            { label: 'Broken Links', value: '0 Found', icon: LinkIcon, ok: true, detail: 'Last checked: 2 hours ago' },
-            { label: 'Core Web Vitals', value: 'Good', icon: Globe, ok: true, detail: 'LCP: 1.2s • FID: 12ms • CLS: 0.05' },
+            {
+              label: 'GSC Connection',
+              value: gscConnected ? 'Terhubung' : 'Belum terhubung',
+              ok: gscConnected,
+              detail: gscConnected ? 'Data SEO real tersedia' : 'Klik Connect GSC di atas',
+            },
+            {
+              label: 'Vercel Analytics',
+              value: vercelConnected ? 'Terhubung' : 'Belum terhubung',
+              ok: vercelConnected,
+              detail: vercelConnected ? 'Data trafic tersedia' : 'Isi VERCEL_API_TOKEN di .env',
+            },
+            {
+              label: 'Total Keywords',
+              value: overview.totalKeywords.toString(),
+              ok: overview.totalKeywords > 0,
+              detail: 'Dari data GSC 6 hari terakhir',
+            },
           ].map((item, i) => {
-            const Icon = item.icon;
+            const Icon = item.ok ? CheckCircle2 : AlertTriangle;
             return (
               <div key={i} className="p-4 rounded-xl flex items-start gap-3" style={{ background: 'var(--admin-input-bg)' }}>
                 <Icon className={`w-5 h-5 mt-0.5 ${item.ok ? 'text-emerald-400' : 'text-red-400'}`} />
                 <div>
                   <p className="text-xs" style={{ color: 'var(--admin-text-muted)' }}>{item.label}</p>
-                  <p className="text-sm font-semibold mt-0.5" style={{ color: 'var(--admin-text)' }}>{item.value}</p>
-                  <p className="text-[10px] mt-0.5" style={{ color: 'var(--admin-text-muted)' }}>{item.detail}</p>
+                  <p className="text-sm font-semibold mt-0.5" style={{ color: 'var(--admin-text)' }}>
+                    {item.value}
+                  </p>
+                  <p className="text-[10px] mt-0.5" style={{ color: 'var(--admin-text-muted)' }}>
+                    {item.detail}
+                  </p>
                 </div>
               </div>
             );

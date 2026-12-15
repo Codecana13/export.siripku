@@ -1,33 +1,81 @@
-'use client';
-
 import {
-  FileText, Users, MessageSquare, TrendingUp,
-  Eye, ArrowUpRight, Clock, Plus, BarChart3,
-  Globe, Sparkles, Target
+  FileText, Users, MessageSquare, Eye, ArrowUpRight, Clock,
+  Plus, BarChart3, Globe, Sparkles,
 } from 'lucide-react';
 import Link from 'next/link';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
 
-const stats = [
-  { label: 'Published Articles', value: '24', change: '+3 this week', icon: FileText, color: 'from-cyan-500 to-blue-500', trend: 'up' },
-  { label: 'Total Inquiries', value: '156', change: '+12 this month', icon: MessageSquare, color: 'from-emerald-500 to-teal-500', trend: 'up' },
-  { label: 'Avg. SEO Score', value: '87', change: '+5 points', icon: Target, color: 'from-amber-500 to-orange-500', trend: 'up' },
-  { label: 'Page Views', value: '12.4K', change: '+18% vs last month', icon: Eye, color: 'from-purple-500 to-pink-500', trend: 'up' },
-];
+interface ArticleRow {
+  id: string;
+  title: string;
+  slug: string;
+  status: string;
+  created_at: string;
+}
 
-const recentActivity = [
-  { user: 'Admin', action: 'Published article', target: 'Premium Guppy Export Guide 2026', time: '2 hours ago', type: 'publish' },
-  { user: 'Sarah', action: 'Updated SEO for', target: 'Discus Fish Care & Export Standards', time: '4 hours ago', type: 'edit' },
-  { user: 'Admin', action: 'New inquiry from', target: 'Tokyo Aquatics Co., Japan', time: '5 hours ago', type: 'inquiry' },
-  { user: 'Mike', action: 'Uploaded 12 images to', target: 'Media Library', time: '1 day ago', type: 'upload' },
-  { user: 'Admin', action: 'Created landing page', target: 'Betta Fish Exporter', time: '2 days ago', type: 'create' },
-];
+interface InquiryRow {
+  id: string;
+  name: string;
+  company: string;
+  status: string;
+  created_at: string;
+}
 
-const topArticles = [
-  { title: 'Complete Guide to Importing Ornamental Fish from Indonesia', views: '3,421', seoScore: 94, status: 'published' },
-  { title: 'Top 10 Premium Guppy Strains for International Market', views: '2,856', seoScore: 91, status: 'published' },
-  { title: 'Discus Fish Export: Quality Standards & Shipping Guide', views: '2,143', seoScore: 88, status: 'published' },
-  { title: 'How to Start Importing Tropical Fish from Indonesia', views: '1,987', seoScore: 85, status: 'published' },
-];
+async function fetchDashboardStats() {
+  const defaults = {
+    articles: 0,
+    inquiries: 0,
+    recentArticles: [] as ArticleRow[],
+    recentInquiries: [] as InquiryRow[],
+  };
+
+  let supabase;
+  try {
+    supabase = await createServerSupabaseClient();
+  } catch {
+    return defaults;
+  }
+
+  const [articlesRes, inquiriesRes, recentArticlesRes, recentInquiriesRes] =
+    await Promise.allSettled([
+      supabase.from('articles').select('id', { count: 'exact', head: true }),
+      supabase.from('inquiries').select('id', { count: 'exact', head: true }),
+      supabase
+        .from('articles')
+        .select('id, title, slug, status, created_at')
+        .order('created_at', { ascending: false })
+        .limit(5),
+      supabase
+        .from('inquiries')
+        .select('id, name, company, status, created_at')
+        .order('created_at', { ascending: false })
+        .limit(5),
+    ]);
+
+  const articlesCount =
+    articlesRes.status === 'fulfilled' && articlesRes.value.count
+      ? articlesRes.value.count
+      : 0;
+  const inquiriesCount =
+    inquiriesRes.status === 'fulfilled' && inquiriesRes.value.count
+      ? inquiriesRes.value.count
+      : 0;
+  const recentArticles =
+    recentArticlesRes.status === 'fulfilled'
+      ? (recentArticlesRes.value.data ?? [])
+      : [];
+  const recentInquiries =
+    recentInquiriesRes.status === 'fulfilled'
+      ? (recentInquiriesRes.value.data ?? [])
+      : [];
+
+  return {
+    articles: articlesCount,
+    inquiries: inquiriesCount,
+    recentArticles,
+    recentInquiries,
+  };
+}
 
 const quickActions = [
   { label: 'New Article', icon: Plus, href: '/admin/articles/new', color: 'from-cyan-500 to-blue-500' },
@@ -36,7 +84,20 @@ const quickActions = [
   { label: 'Languages', icon: Globe, href: '/admin/languages', color: 'from-amber-500 to-orange-500' },
 ];
 
-export default function AdminDashboard() {
+const statusColors: Record<string, string> = {
+  published: 'text-emerald-400',
+  draft: 'text-amber-400',
+  archived: 'text-slate-400',
+  new: 'text-blue-400',
+  contacted: 'text-amber-400',
+  qualified: 'text-emerald-400',
+  closed: 'text-slate-400',
+};
+
+export default async function AdminDashboard() {
+  const { articles, inquiries, recentArticles, recentInquiries } =
+    await fetchDashboardStats();
+
   return (
     <div className="space-y-6 admin-fade-in">
       {/* Welcome Header */}
@@ -46,7 +107,7 @@ export default function AdminDashboard() {
             Welcome back, Admin 👋
           </h1>
           <p className="text-sm mt-1" style={{ color: 'var(--admin-text-muted)' }}>
-            Here&apos;s what&apos;s happening with your export content today.
+            Data real dari Supabase. Statistik konten export Anda.
           </p>
         </div>
         <Link href="/admin/articles/new" className="admin-btn admin-btn-primary shrink-0">
@@ -57,30 +118,81 @@ export default function AdminDashboard() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        {stats.map((stat, i) => {
-          const Icon = stat.icon;
-          return (
-            <div key={i} className="admin-card p-5 group" style={{ animationDelay: `${i * 100}ms` }}>
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-xs font-medium mb-1" style={{ color: 'var(--admin-text-muted)' }}>
-                    {stat.label}
-                  </p>
-                  <p className="text-3xl font-bold" style={{ color: 'var(--admin-text)' }}>
-                    {stat.value}
-                  </p>
-                  <div className="flex items-center gap-1 mt-2">
-                    <TrendingUp className="w-3 h-3 text-emerald-400" />
-                    <span className="text-xs text-emerald-400">{stat.change}</span>
-                  </div>
-                </div>
-                <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${stat.color} flex items-center justify-center shadow-lg opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all`}>
-                  <Icon className="w-5 h-5 text-white" />
-                </div>
+        <div className="admin-card p-5 group">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-xs font-medium mb-1" style={{ color: 'var(--admin-text-muted)' }}>
+                Published Articles
+              </p>
+              <p className="text-3xl font-bold" style={{ color: 'var(--admin-text)' }}>
+                {articles}
+              </p>
+              <div className="flex items-center gap-1 mt-2">
+                <span className="text-xs text-emerald-400">real-time from Supabase</span>
               </div>
             </div>
-          );
-        })}
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center shadow-lg opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all">
+              <FileText className="w-5 h-5 text-white" />
+            </div>
+          </div>
+        </div>
+
+        <div className="admin-card p-5 group">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-xs font-medium mb-1" style={{ color: 'var(--admin-text-muted)' }}>
+                Total Inquiries
+              </p>
+              <p className="text-3xl font-bold" style={{ color: 'var(--admin-text)' }}>
+                {inquiries}
+              </p>
+              <div className="flex items-center gap-1 mt-2">
+                <span className="text-xs text-emerald-400">real-time from Supabase</span>
+              </div>
+            </div>
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-lg opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all">
+              <MessageSquare className="w-5 h-5 text-white" />
+            </div>
+          </div>
+        </div>
+
+        <div className="admin-card p-5 group">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-xs font-medium mb-1" style={{ color: 'var(--admin-text-muted)' }}>
+                Recent Articles
+              </p>
+              <p className="text-3xl font-bold" style={{ color: 'var(--admin-text)' }}>
+                {recentArticles.length}
+              </p>
+              <div className="flex items-center gap-1 mt-2">
+                <span className="text-xs text-emerald-400">latest 5</span>
+              </div>
+            </div>
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center shadow-lg opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all">
+              <Eye className="w-5 h-5 text-white" />
+            </div>
+          </div>
+        </div>
+
+        <div className="admin-card p-5 group">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-xs font-medium mb-1" style={{ color: 'var(--admin-text-muted)' }}>
+                Recent Inquiries
+              </p>
+              <p className="text-3xl font-bold" style={{ color: 'var(--admin-text)' }}>
+                {recentInquiries.length}
+              </p>
+              <div className="flex items-center gap-1 mt-2">
+                <span className="text-xs text-emerald-400">latest 5</span>
+              </div>
+            </div>
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all">
+              <Users className="w-5 h-5 text-white" />
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Quick Actions */}
@@ -107,73 +219,87 @@ export default function AdminDashboard() {
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        {/* Top Articles */}
+        {/* Recent Articles */}
         <div className="xl:col-span-2 admin-card p-6">
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-lg font-semibold" style={{ color: 'var(--admin-text)' }}>
-              Top Performing Articles
+              Recent Articles
             </h2>
             <Link href="/admin/articles" className="text-xs font-medium text-cyan-400 hover:text-cyan-300 transition-colors flex items-center gap-1">
               View All <ArrowUpRight className="w-3 h-3" />
             </Link>
           </div>
-          <div className="space-y-3">
-            {topArticles.map((article, i) => (
-              <div key={i} className="flex items-center gap-4 p-3 rounded-xl transition-colors hover:bg-white/5">
-                <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500/20 to-blue-500/20 flex items-center justify-center text-cyan-400 text-sm font-bold shrink-0">
-                  {i + 1}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate" style={{ color: 'var(--admin-text)' }}>
-                    {article.title}
-                  </p>
-                  <div className="flex items-center gap-3 mt-1">
-                    <span className="flex items-center gap-1 text-xs" style={{ color: 'var(--admin-text-muted)' }}>
-                      <Eye className="w-3 h-3" /> {article.views}
-                    </span>
-                    <span className="status-badge status-published text-[10px]">Published</span>
+          {recentArticles.length === 0 ? (
+            <div className="text-center py-10" style={{ color: 'var(--admin-text-muted)' }}>
+              <p>Belum ada artikel. <Link href="/admin/articles/new" className="text-cyan-400 font-medium">Buat artikel baru</Link>.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {recentArticles.map((article) => (
+                <div key={article.id} className="flex items-center gap-4 p-3 rounded-xl transition-colors hover:bg-white/5">
+                  <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500/20 to-blue-500/20 flex items-center justify-center text-cyan-400 text-sm font-bold shrink-0">
+                    #
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate" style={{ color: 'var(--admin-text)' }}>
+                      {article.title}
+                    </p>
+                    <div className="flex items-center gap-3 mt-1">
+                      <span className={`text-xs font-medium ${statusColors[article.status] ?? 'text-slate-400'}`}>
+                        {article.status}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-[10px]" style={{ color: 'var(--admin-text-muted)' }}>
+                      {new Date(article.created_at).toLocaleDateString('id-ID')}
+                    </p>
                   </div>
                 </div>
-                <div className="text-right shrink-0">
-                  <div className={`text-lg font-bold ${article.seoScore >= 90 ? 'text-emerald-400' : article.seoScore >= 70 ? 'text-amber-400' : 'text-red-400'}`}>
-                    {article.seoScore}
-                  </div>
-                  <p className="text-[10px]" style={{ color: 'var(--admin-text-muted)' }}>SEO Score</p>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Recent Activity */}
+        {/* Recent Inquiries */}
         <div className="admin-card p-6">
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-lg font-semibold" style={{ color: 'var(--admin-text)' }}>
-              Recent Activity
+              Recent Inquiries
             </h2>
-            <Link href="/admin/activity" className="text-xs font-medium text-cyan-400 hover:text-cyan-300 transition-colors flex items-center gap-1">
+            <Link href="/admin/inquiries" className="text-xs font-medium text-cyan-400 hover:text-cyan-300 transition-colors flex items-center gap-1">
               View All <ArrowUpRight className="w-3 h-3" />
             </Link>
           </div>
-          <div className="space-y-4">
-            {recentActivity.map((item, i) => (
-              <div key={i} className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400/20 to-purple-500/20 flex items-center justify-center text-[10px] font-bold text-cyan-400 shrink-0 mt-0.5">
-                  {item.user[0]}
+          {recentInquiries.length === 0 ? (
+            <div className="text-center py-10" style={{ color: 'var(--admin-text-muted)' }}>
+              <p>Belum ada inquiry masuk.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {recentInquiries.map((inq) => (
+                <div key={inq.id} className="flex items-start gap-3 p-3 rounded-xl transition-colors hover:bg-white/5">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400/20 to-purple-500/20 flex items-center justify-center text-[10px] font-bold text-cyan-400 shrink-0 mt-0.5">
+                    {inq.name[0]}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm leading-snug" style={{ color: 'var(--admin-text-secondary)' }}>
+                      <span className="font-medium" style={{ color: 'var(--admin-text)' }}>{inq.name}</span>
+                      {' '}from <span className="font-medium text-cyan-400">{inq.company}</span>
+                    </p>
+                    <div className="flex items-center gap-3 mt-1">
+                      <span className={`text-xs font-medium ${statusColors[inq.status] ?? 'text-slate-400'}`}>
+                        {inq.status}
+                      </span>
+                      <span className="text-[10px]" style={{ color: 'var(--admin-text-muted)' }}>
+                        {new Date(inq.created_at).toLocaleDateString('id-ID')}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="text-sm leading-snug" style={{ color: 'var(--admin-text-secondary)' }}>
-                    <span className="font-medium" style={{ color: 'var(--admin-text)' }}>{item.user}</span>
-                    {' '}{item.action}{' '}
-                    <span className="font-medium text-cyan-400">{item.target}</span>
-                  </p>
-                  <p className="text-xs mt-0.5 flex items-center gap-1" style={{ color: 'var(--admin-text-muted)' }}>
-                    <Clock className="w-3 h-3" /> {item.time}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -184,10 +310,10 @@ export default function AdminDashboard() {
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Indexed Pages', value: '32', status: 'good' },
-            { label: 'Avg. Load Time', value: '1.2s', status: 'good' },
-            { label: 'Broken Links', value: '0', status: 'good' },
-            { label: 'Sitemap Status', value: 'Healthy', status: 'good' },
+            { label: 'Total Articles', value: articles, status: 'good' },
+            { label: 'Total Inquiries', value: inquiries, status: 'good' },
+            { label: 'Recent Articles', value: recentArticles.length, status: 'good' },
+            { label: 'Recent Inquiries', value: recentInquiries.length, status: 'good' },
           ].map((item, i) => (
             <div key={i} className="p-4 rounded-xl" style={{ background: 'var(--admin-input-bg)' }}>
               <p className="text-xs mb-1" style={{ color: 'var(--admin-text-muted)' }}>{item.label}</p>
