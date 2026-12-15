@@ -238,11 +238,9 @@ export default function AnalyticsDashboardClient({
             <RefreshCw className={`w-4 h-4 text-gray-300 ${loading ? 'animate-spin' : ''}`} />
           </button>
 
-          {!isConnected && (
-            <a href="/api/admin/gsc/auth" className="admin-btn admin-btn-primary">
-              Connect Google Search Console
-            </a>
-          )}
+          <a href="/api/admin/gsc/auth" className="admin-btn admin-btn-primary flex items-center gap-2 text-xs">
+            <ExternalLink className="w-3.5 h-3.5" /> Hubungkan Ulang / GA4 Permission
+          </a>
         </div>
       </div>
 
