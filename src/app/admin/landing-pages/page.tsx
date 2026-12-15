@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Plus, Eye } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { SPECIES_SLUGS } from '@/lib/seo/constants';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
@@ -18,9 +18,7 @@ export default async function LandingPagesPage() {
         slug,
         name: `${fishName} Exporter`,
         fish: fishName,
-        status: 'published' as const,
-        seoScore: 92,
-        articlesCount: count || 3,
+        articlesCount: count ?? 0,
         image: slug.includes('guppy') ? '🐠' : slug.includes('discus') ? '🐟' : slug.includes('betta') ? '🐡' : slug.includes('corydoras') ? '🐠' : slug.includes('pleco') ? '🐟' : '🐡',
       };
     })
@@ -32,7 +30,7 @@ export default async function LandingPagesPage() {
         <div>
           <h1 className="text-2xl font-bold" style={{ color: 'var(--admin-text)' }}>Landing Pages</h1>
           <p className="text-sm mt-1" style={{ color: 'var(--admin-text-muted)' }}>
-            Manage SEO landing pages for fish species and categories (Real Data).
+            Manage species routes and their linked articles. These routes currently redirect to / (Real Data).
           </p>
         </div>
       </div>
@@ -51,29 +49,44 @@ export default async function LandingPagesPage() {
                     <p className="text-xs" style={{ color: 'var(--admin-text-muted)' }}>/species/{cat.slug}</p>
                   </div>
                 </div>
-                <span className="status-badge status-published">Published</span>
+                <span
+                  className="status-badge"
+                  style={{
+                    background: 'var(--admin-input-bg)',
+                    color: 'var(--admin-text-muted)',
+                    border: '1px solid var(--admin-border)',
+                  }}
+                >
+                  Redirects to /
+                </span>
               </div>
 
               <div className="flex items-center gap-4 mb-4">
-                <div className="flex-1">
-                  <p className="text-[10px] mb-1" style={{ color: 'var(--admin-text-muted)' }}>SEO Score</p>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 h-2 rounded-full" style={{ background: 'var(--admin-border)' }}>
-                      <div className="h-full rounded-full bg-emerald-400" style={{ width: `${cat.seoScore}%` }} />
-                    </div>
-                    <span className="text-xs font-bold text-emerald-400">{cat.seoScore}</span>
-                  </div>
+                <div>
+                  <p className="text-[10px] mb-1" style={{ color: 'var(--admin-text-muted)' }}>
+                    Articles
+                  </p>
+                  <span className="text-xs font-semibold text-cyan-400">
+                    {cat.articlesCount} linked
+                  </span>
                 </div>
                 <div>
-                  <p className="text-[10px] mb-1" style={{ color: 'var(--admin-text-muted)' }}>Articles</p>
-                  <span className="text-xs font-semibold text-cyan-400">{cat.articlesCount} linked</span>
+                  <p className="text-[10px] mb-1" style={{ color: 'var(--admin-text-muted)' }}>
+                    Route
+                  </p>
+                  <span
+                    className="text-xs font-semibold"
+                    style={{ color: 'var(--admin-text)' }}
+                  >
+                    /species/{cat.slug}
+                  </span>
                 </div>
               </div>
             </div>
 
             <div className="flex gap-2 pt-2 border-t border-white/5">
               <Link href={`/species/${cat.slug}`} target="_blank" className="admin-btn admin-btn-secondary text-xs py-2 flex-1 justify-center flex items-center gap-1.5">
-                <Eye className="w-3.5 h-3.5" /> View Landing Page
+                <Eye className="w-3.5 h-3.5" /> Open Species Route
               </Link>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import {
-  FileText, Users, MessageSquare, Eye, ArrowUpRight, Clock,
+  FileText, Users, MessageSquare, Eye, ArrowUpRight,
   Plus, BarChart3, Globe, Sparkles,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -21,12 +21,21 @@ interface InquiryRow {
   created_at: string;
 }
 
-async function fetchDashboardStats() {
-  const defaults = {
-    articles: 0,
+interface DashboardStats {
+  totalArticles: number;
+  publishedArticles: number;
+  inquiries: number;
+  recentArticles: ArticleRow[];
+  recentInquiries: InquiryRow[];
+}
+
+async function fetchDashboardStats(): Promise<DashboardStats> {
+  const defaults: DashboardStats = {
+    totalArticles: 0,
+    publishedArticles: 0,
     inquiries: 0,
-    recentArticles: [] as ArticleRow[],
-    recentInquiries: [] as InquiryRow[],
+    recentArticles: [],
+    recentInquiries: [],
   };
 
   let supabase;
@@ -36,25 +45,38 @@ async function fetchDashboardStats() {
     return defaults;
   }
 
-  const [articlesRes, inquiriesRes, recentArticlesRes, recentInquiriesRes] =
-    await Promise.allSettled([
-      supabase.from('articles').select('id', { count: 'exact', head: true }),
-      supabase.from('inquiries').select('id', { count: 'exact', head: true }),
-      supabase
-        .from('articles')
-        .select('id, title, slug, status, created_at')
-        .order('created_at', { ascending: false })
-        .limit(5),
-      supabase
-        .from('inquiries')
-        .select('id, name, company, status, created_at')
-        .order('created_at', { ascending: false })
-        .limit(5),
-    ]);
+  const [
+    totalArticlesRes,
+    publishedArticlesRes,
+    inquiriesRes,
+    recentArticlesRes,
+    recentInquiriesRes,
+  ] = await Promise.allSettled([
+    supabase.from('articles').select('id', { count: 'exact', head: true }),
+    supabase
+      .from('articles')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'published'),
+    supabase.from('inquiries').select('id', { count: 'exact', head: true }),
+    supabase
+      .from('articles')
+      .select('id, title, slug, status, created_at')
+      .order('created_at', { ascending: false })
+      .limit(5),
+    supabase
+      .from('inquiries')
+      .select('id, name, company, status, created_at')
+      .order('created_at', { ascending: false })
+      .limit(5),
+  ]);
 
-  const articlesCount =
-    articlesRes.status === 'fulfilled' && articlesRes.value.count
-      ? articlesRes.value.count
+  const totalArticles =
+    totalArticlesRes.status === 'fulfilled' && totalArticlesRes.value.count
+      ? totalArticlesRes.value.count
+      : 0;
+  const publishedArticles =
+    publishedArticlesRes.status === 'fulfilled' && publishedArticlesRes.value.count
+      ? publishedArticlesRes.value.count
       : 0;
   const inquiriesCount =
     inquiriesRes.status === 'fulfilled' && inquiriesRes.value.count
@@ -70,7 +92,8 @@ async function fetchDashboardStats() {
       : [];
 
   return {
-    articles: articlesCount,
+    totalArticles,
+    publishedArticles,
     inquiries: inquiriesCount,
     recentArticles,
     recentInquiries,
@@ -95,8 +118,13 @@ const statusColors: Record<string, string> = {
 };
 
 export default async function AdminDashboard() {
-  const { articles, inquiries, recentArticles, recentInquiries } =
-    await fetchDashboardStats();
+  const {
+    totalArticles,
+    publishedArticles,
+    inquiries,
+    recentArticles,
+    recentInquiries,
+  } = await fetchDashboardStats();
 
   return (
     <div className="space-y-6 admin-fade-in">
@@ -125,7 +153,7 @@ export default async function AdminDashboard() {
                 Published Articles
               </p>
               <p className="text-3xl font-bold" style={{ color: 'var(--admin-text)' }}>
-                {articles}
+                {publishedArticles}
               </p>
               <div className="flex items-center gap-1 mt-2">
                 <span className="text-xs text-emerald-400">real-time from Supabase</span>
@@ -310,9 +338,9 @@ export default async function AdminDashboard() {
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Total Articles', value: articles, status: 'good' },
+            { label: 'Total Articles', value: totalArticles, status: 'good' },
+            { label: 'Published Articles', value: publishedArticles, status: 'good' },
             { label: 'Total Inquiries', value: inquiries, status: 'good' },
-            { label: 'Recent Articles', value: recentArticles.length, status: 'good' },
             { label: 'Recent Inquiries', value: recentInquiries.length, status: 'good' },
           ].map((item, i) => (
             <div key={i} className="p-4 rounded-xl" style={{ background: 'var(--admin-input-bg)' }}>
