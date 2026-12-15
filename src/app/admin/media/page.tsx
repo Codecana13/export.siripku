@@ -90,7 +90,7 @@ const getMediaCache = unstable_cache(
 export default async function MediaLibraryPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const searchParamsResolved = await searchParams;
   const search = (searchParamsResolved.search as string) || '';
