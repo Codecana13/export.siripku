@@ -19,9 +19,21 @@ export async function queryGa4Report(userId: string, options: Ga4ReportOptions) 
     throw new Error(error || 'GA4_AUTH_REQUIRED');
   }
 
-  const propertyId = options.propertyId || process.env.GA_PROPERTY_ID;
+  let propertyId = options.propertyId || process.env.GA_PROPERTY_ID;
   if (!propertyId) {
-    throw new Error('GA_PROPERTY_ID belum dikonfigurasi.');
+    const supabase = await createServerSupabaseClient();
+    const { data } = await supabase
+      .from('gsc_credentials')
+      .select('ga_property_id')
+      .eq('user_id', userId)
+      .single();
+    if (data?.ga_property_id) {
+      propertyId = data.ga_property_id;
+    }
+  }
+
+  if (!propertyId) {
+    throw new Error('GA_PROPERTY_ID belum dikonfigurasi. Harap isi GA4 Property ID di pengaturan.');
   }
 
   const url = `https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`;

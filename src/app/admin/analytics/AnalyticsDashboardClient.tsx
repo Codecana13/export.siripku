@@ -245,8 +245,37 @@ export default function AnalyticsDashboardClient({
       </div>
 
       {/* Note: GSC delay */}
-      <div className="text-xs px-4 py-2.5 rounded-lg border border-blue-500/20 bg-blue-500/10 text-blue-300 flex items-center justify-between">
-        <span>ℹ️ Data Google Search Console biasanya tertunda 2-3 hari. Rentang dihitung mundur dari 3 hari lalu.</span>
+      <div className="text-xs px-4 py-2.5 rounded-lg border border-blue-500/20 bg-blue-500/10 text-blue-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span>ℹ️ Data Google Search Console tertunda 2-3 hari. Rentang dihitung mundur dari 3 hari lalu.</span>
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            placeholder="GA4 Property ID (cth: 384729102)"
+            id="gaPropertyInput"
+            className="px-2.5 py-1 text-xs rounded border border-white/20 bg-black/40 text-white placeholder-gray-400 focus:outline-none focus:border-cyan-500"
+          />
+          <button
+            onClick={async () => {
+              const val = (document.getElementById('gaPropertyInput') as HTMLInputElement)?.value;
+              if (!val) { alert('Masukkan GA4 Property ID terlebih dahulu'); return; }
+              const res = await fetch('/api/admin/ga4/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ga_property_id: val })
+              });
+              const json = await res.json();
+              if (json.success) {
+                alert('GA4 Property ID berhasil disimpan! Halaman akan direfresh.');
+                window.location.reload();
+              } else {
+                alert('Gagal menyimpan: ' + (json.error || 'Unknown error'));
+              }
+            }}
+            className="px-3 py-1 bg-cyan-600 hover:bg-cyan-500 text-white font-medium rounded text-xs"
+          >
+            Simpan GA ID
+          </button>
+        </div>
         {selectedCountry && (
           <button
             onClick={() => setSelectedCountry('')}

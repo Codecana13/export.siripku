@@ -3,7 +3,8 @@
 
 ALTER TABLE public.gsc_credentials 
 ADD COLUMN IF NOT EXISTS google_email TEXT,
-ADD COLUMN IF NOT EXISTS selected_property TEXT;
+ADD COLUMN IF NOT EXISTS selected_property TEXT,
+ADD COLUMN IF NOT EXISTS ga_property_id TEXT;
 
 -- Perbarui property_url jika sebelumnya berisi email
 UPDATE public.gsc_credentials 
