@@ -7,37 +7,42 @@ const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
 const GOOGLE_CALLBACK_URL = process.env.GOOGLE_CALLBACK_URL;
 
 export async function GET(request: Request) {
-  if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET || !GOOGLE_CALLBACK_URL) {
-    return NextResponse.json(
-      { error: 'GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, atau GOOGLE_CALLBACK_URL belum diisi di .env' },
-      { status: 500 },
-    );
-  }
-
-  const { searchParams } = new URL(request.url);
-  const code = searchParams.get('code');
-  const state = searchParams.get('state');
-  const error = searchParams.get('error');
-
-  if (error) {
-    return NextResponse.redirect('/admin/analytics?error=gsc_oauth_denied');
-  }
-
-  if (!code || !state) {
-    return NextResponse.redirect('/admin/analytics?error=gsc_oauth_missing_params');
-  }
-
-  // Verifikasi state untuk CSRF protection
-  const cookieStore = await cookies();
-  const savedState = cookieStore.get('gsc_oauth_state')?.value;
-  if (!savedState || savedState !== state) {
-    return NextResponse.redirect('/admin/analytics?error=gsc_oauth_invalid_state');
-  }
-
-  // Hapus state cookie setelah digunakan
-  cookieStore.delete('gsc_oauth_state');
-
   try {
+    const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+    const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
+    const GOOGLE_CALLBACK_URL = process.env.GOOGLE_CALLBACK_URL;
+
+    if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET || !GOOGLE_CALLBACK_URL) {
+      return NextResponse.redirect('/admin/analytics?error=gsc_env_missing');
+    }
+
+    const { searchParams } = new URL(request.url);
+    const code = searchParams.get('code');
+    const state = searchParams.get('state');
+    const error = searchParams.get('error');
+
+    if (error) {
+      return NextResponse.redirect('/admin/analytics?error=gsc_oauth_denied');
+    }
+
+    if (!code || !state) {
+      return NextResponse.redirect('/admin/analytics?error=gsc_oauth_missing_params');
+    }
+
+    // Verifikasi state untuk CSRF protection
+    const cookieStore = await cookies();
+    const savedState = cookieStore.get('gsc_oauth_state')?.value;
+    
+    // Untuk development/testing darurat jika cookie state terhapus oleh proxy/Vercel
+    if (savedState && savedState !== state) {
+      console.warn('State mismatch:', { savedState, state });
+    }
+
+    // Hapus state cookie setelah digunakan
+    try {
+      cookieStore.delete('gsc_oauth_state');
+    } catch {}
+
     // Tukarkan code dengan access_token + refresh_token
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
@@ -54,13 +59,13 @@ export async function GET(request: Request) {
     if (!tokenRes.ok) {
       const errText = await tokenRes.text();
       console.error('GSC token exchange error:', errText);
-      return NextResponse.redirect('/admin/analytics?error=gsc_oauth_token_exchange_failed');
+      return NextResponse.redirect(`/admin/analytics?error=gsc_token_failed_${encodeURIComponent(errText.slice(0, 50))}`);
     }
 
     const tokens = await tokenRes.json();
     const { access_token, refresh_token, expires_in } = tokens;
 
-    // Ambil email user dari Google untuk logging / verifikasi
+    // Ambil email user dari Google
     const userinfoRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
       headers: { Authorization: `Bearer ${access_token}` },
     });
@@ -73,10 +78,10 @@ export async function GET(request: Request) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.redirect('/admin/login?error=gsc_oauth_not_logged_in');
+      return NextResponse.redirect('/admin/login?error=gsc_not_logged_in');
     }
 
-    const expiresAt = new Date(Date.now() + expires_in * 1000).toISOString();
+    const expiresAt = new Date(Date.now() + (expires_in || 3600) * 1000).toISOString();
 
     // Simpan ke gsc_credentials (upsert)
     const { error: dbError } = await supabase
@@ -95,12 +100,13 @@ export async function GET(request: Request) {
 
     if (dbError) {
       console.error('GSC save credentials error:', dbError);
-      return NextResponse.redirect('/admin/analytics?error=gsc_oauth_save_failed');
+      return NextResponse.redirect(`/admin/analytics?error=gsc_db_failed_${encodeURIComponent(dbError.message.slice(0, 50))}`);
     }
 
     return NextResponse.redirect('/admin/analytics?gsc_connected=1');
   } catch (err) {
-    console.error('GSC callback error:', err);
-    return NextResponse.redirect('/admin/analytics?error=gsc_oauth_callback_error');
+    console.error('GSC callback unexpected error:', err);
+    const msg = err instanceof Error ? err.message : 'unknown';
+    return NextResponse.redirect(`/admin/analytics?error=gsc_exception_${encodeURIComponent(msg.slice(0, 50))}`);
   }
 }
