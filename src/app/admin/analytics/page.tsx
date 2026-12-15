@@ -98,7 +98,7 @@ async function fetchVercelData(range: string) {
     if (!res.ok) {
       const errBody = await res.text();
       console.error('Vercel API error response:', errBody);
-      return { error: 'VERCEL_API_ERROR' as const };
+      return { error: `VERCEL_API_ERROR: ${errBody.slice(0, 80)}` as const };
     }
 
     const data = await res.json();
@@ -264,7 +264,7 @@ export default async function AnalyticsPage({
       )}
       {('error' in vercelResult) && (
         <div className="admin-card p-4" style={{ background: 'var(--admin-input-bg)' }}>
-          <p className="text-sm text-red-400">Vercel Analytics tidak tersedia. Isi VERCEL_API_TOKEN dan VERCEL_PROJECT_ID di .env.</p>
+          <p className="text-sm text-red-400">Vercel Analytics error: {vercelResult.error}</p>
         </div>
       )}
 
