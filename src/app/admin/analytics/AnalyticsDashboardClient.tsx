@@ -81,6 +81,34 @@ export default function AnalyticsDashboardClient({
     };
   };
 
+  const [gaPages, setGaPages] = useState<any[]>([]);
+  const [gaCountries, setGaCountries] = useState<any[]>([]);
+  const [gaLoading, setGaLoading] = useState(false);
+
+  // Fetch GA4 data
+  useEffect(() => {
+    if (!isConnected) return;
+    setGaLoading(true);
+    fetch('/api/admin/ga4/data?type=pages')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.report?.rows) {
+          setGaPages(data.report.rows);
+        }
+      })
+      .catch(err => console.error('Error fetching GA4 pages:', err));
+
+    fetch('/api/admin/ga4/data?type=countries')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.report?.rows) {
+          setGaCountries(data.report.rows);
+        }
+      })
+      .catch(err => console.error('Error fetching GA4 countries:', err))
+      .finally(() => setGaLoading(false));
+  }, [isConnected]);
+
   const fetchData = async () => {
     if (!isConnected) {
       setLoading(false);
@@ -497,7 +525,104 @@ export default function AnalyticsDashboardClient({
         </div>
 
         {/* Top Keywords Table */}
-        <div className="admin-card p-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+          {/* GA4 Top Pages */}
+          <div className="admin-card p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-lg font-semibold" style={{ color: 'var(--admin-text)' }}>Top Halaman (Google Analytics 4)</h2>
+                <p className="text-xs text-gray-400">Halaman yang paling sering dikunjungi visitor</p>
+              </div>
+              <Monitor className="w-5 h-5 text-cyan-400" />
+            </div>
+            <div className="overflow-x-auto max-h-[300px]">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Path Halaman</th>
+                    <th className="text-right">Views</th>
+                    <th className="text-right">Users</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {gaLoading ? (
+                    <tr>
+                      <td colSpan={3} className="text-center py-6 text-gray-400">Memuat GA4 data...</td>
+                    </tr>
+                  ) : gaPages.length === 0 ? (
+                    <tr>
+                      <td colSpan={3} className="text-center py-6 text-gray-400">Belum ada data GA4 / pastikan GA_PROPERTY_ID terisi.</td>
+                    </tr>
+                  ) : (
+                    gaPages.map((row: any, i: number) => (
+                      <tr key={i}>
+                        <td className="text-xs font-medium text-white max-w-[220px] truncate" title={row.dimensionValues[0]?.value}>
+                          {row.dimensionValues[0]?.value}
+                        </td>
+                        <td className="text-xs text-right font-semibold text-cyan-400">
+                          {Number(row.metricValues[0]?.value || 0).toLocaleString('id-ID')}
+                        </td>
+                        <td className="text-xs text-right text-gray-300">
+                          {Number(row.metricValues[1]?.value || 0).toLocaleString('id-ID')}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* GA4 Countries */}
+          <div className="admin-card p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-lg font-semibold" style={{ color: 'var(--admin-text)' }}>Negara Asal Visitor (GA4)</h2>
+                <p className="text-xs text-gray-400">Demografi negara pengunjung situs</p>
+              </div>
+              <Globe className="w-5 h-5 text-emerald-400" />
+            </div>
+            <div className="overflow-x-auto max-h-[300px]">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Negara</th>
+                    <th className="text-right">Views</th>
+                    <th className="text-right">Users</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {gaLoading ? (
+                    <tr>
+                      <td colSpan={3} className="text-center py-6 text-gray-400">Memuat GA4 data...</td>
+                    </tr>
+                  ) : gaCountries.length === 0 ? (
+                    <tr>
+                      <td colSpan={3} className="text-center py-6 text-gray-400">Belum ada data negara.</td>
+                    </tr>
+                  ) : (
+                    gaCountries.map((row: any, i: number) => (
+                      <tr key={i}>
+                        <td className="text-xs font-medium text-white">
+                          {formatCountry(row.dimensionValues[0]?.value)}
+                        </td>
+                        <td className="text-xs text-right font-semibold text-emerald-400">
+                          {Number(row.metricValues[0]?.value || 0).toLocaleString('id-ID')}
+                        </td>
+                        <td className="text-xs text-right text-gray-300">
+                          {Number(row.metricValues[1]?.value || 0).toLocaleString('id-ID')}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {/* Top Keywords Table */}
+        <div className="admin-card p-6 mt-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
               <h2 className="text-lg font-semibold" style={{ color: 'var(--admin-text)' }}>Top Kata Kunci (Keywords)</h2>
